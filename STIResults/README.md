@@ -1,5 +1,7 @@
 # My Status
 
+For step-by-step Mac launch and test instructions, open [START_HERE_XCODE.md](START_HERE_XCODE.md). The guide, this README, and `license.md` are now explicit top-level entries in Xcode's Project navigator (Command-1).
+
 My Status is a SwiftUI iOS app for displaying selected details from local STD/STI lab-report PDFs. It has no account, login, backend, remote processing, or analytics. Cooperating apps can request the saved JSON through a local API, with the user's approval for each transfer. 
 
 ## App flow
@@ -208,6 +210,8 @@ On a simulator/device with synthetic reports:
 **Current verification status:** a native test run was attempted from this Windows workspace; the runner stopped at its macOS/Xcode prerequisite, so **no native unit/UI tests have executed here**. Swift syntax parsing, scheme/plist/source consistency checks, shell syntax validation, and an independent encrypted-fixture check can run here, but they do not type-check Apple SDK usage or establish app behavior, OCR/clinical extraction accuracy, device lock behavior, or backup behavior. Native compilation and the full unit/UI run remain required on a Mac. Visual animation quality, Dynamic Type/VoiceOver usability, actual app-to-app routing, deletion/offloading, and physical-device Data Protection still need the device checks above.
 
 ## Sources
+
+The [Xcode start guide's Apple references](START_HERE_XCODE.md#apple-references) cover running the app, installing simulator support, project-file visibility, and test execution.
 
 * This section was created with assistance from AI.
 

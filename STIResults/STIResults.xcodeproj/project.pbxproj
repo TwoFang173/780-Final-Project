@@ -28,6 +28,9 @@
 		315CF79530C47723000DCB00 /* STIResultsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = STIResultsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		315CF79F30C47723000DCB00 /* STIResultsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = STIResultsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DA2C9307F16A4D7CBE810001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = Configuration/Info.plist; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE810002 /* START_HERE_XCODE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = START_HERE_XCODE.md; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE810003 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE810004 /* license.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = license.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -76,6 +79,10 @@
 		315CF77F30C47722000DCB00 = {
 			isa = PBXGroup;
 			children = (
+				/* Root documentation needs explicit references because it lives outside the synchronized source/test folders. */
+				DA2C9307F16A4D7CBE810002 /* START_HERE_XCODE.md */,
+				DA2C9307F16A4D7CBE810003 /* README.md */,
+				DA2C9307F16A4D7CBE810004 /* license.md */,
 				315CF78A30C47722000DCB00 /* STIResults */,
 				315CF79830C47723000DCB00 /* STIResultsTests */,
 				315CF7A230C47723000DCB00 /* STIResultsUITests */,
