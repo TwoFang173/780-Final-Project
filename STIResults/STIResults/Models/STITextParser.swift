@@ -172,7 +172,7 @@ nonisolated struct STITextParser {
 
     private static func reportDate(_ line: String) -> (priority: Int, label: String, value: String)? {
         guard let parts = captures(
-            #"^(collection date|date collected|collected|specimen collected|test date|report date|reported|result date|resulted)\s*:\s*(.+)$"#,
+            #"^(test date|date tested|tested on|tests? performed(?: date| on)?|collection date|date collected|collected|specimen collected|report date|reported|result date|resulted)\s*:\s*(.+)$"#,
             in: line
         ), let date = captures(
             #"^(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}|[A-Za-z]{3,9} \d{1,2},? \d{4})(?:\b|$)"#,
@@ -189,11 +189,13 @@ nonisolated struct STITextParser {
         let formats = ["yyyy-MM-dd", "M/d/yyyy", "M-d-yyyy", "MMM d, yyyy", "MMMM d, yyyy", "MMM d yyyy", "MMMM d yyyy"]
         guard formats.contains(where: { formatter.dateFormat = $0; return formatter.date(from: date) != nil }) else { return nil }
         let label = parts[0].lowercased()
-        // Collection date describes the specimen more directly than report issuance.
-        // Prefer it, then test date, then report date; conflicts at that priority reject
-        // the report rather than selecting whichever date happened to appear first.
-        let priority = label.contains("collect") ? 0 : (label == "test date" ? 1 : 2)
-        return (priority, priority == 0 ? "Collection date" : (priority == 1 ? "Test date" : "Report date"), date)
+        // Prefer an explicitly labeled test/performed date, then collection, then
+        // report issuance. Preserve the date's kind so neither fallback is displayed
+        // as proof of when testing occurred. Conflicts at the preferred rank reject
+        // the report instead of selecting whichever date appeared first.
+        let isReportDate = ["report date", "reported", "result date", "resulted"].contains(label)
+        let priority = label.contains("collect") ? 1 : (isReportDate ? 2 : 0)
+        return (priority, priority == 0 ? "Test date" : (priority == 1 ? "Collection date" : "Report date"), date)
     }
 
     /// Centralize case-insensitive NSRegularExpression matching so labels and result

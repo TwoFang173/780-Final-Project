@@ -4,18 +4,21 @@ My Status is a SwiftUI iOS app for displaying selected details from local STD/ST
 
 ## App flow
 
-1. A short animated intro introduces the configured app name and transitions to the dashboard. Continue skips it; Reduce Motion uses fades without particles. No onboarding flag is persisted.
-2. The app creates its known local folder at **Files > Browse > On My iPhone / On My iPad > My Status > Results**. Launch once before looking for it. Save source PDFs directly inside Results.
+1. A short animated intro introduces the configured app name and transitions to the dashboard. Continue skips it; Reduce Motion uses fades without particles. 
+2. The app creates its known local folder at **Files > Browse > On My iPhone / On My iPad > My Status > Results**. The folder is created on first launch post download and uses this folder to read and save files.
 3. If `mystatus_stiresults_display.json` exists, it is loaded by default. Adding a new PDF, returning to the app, or pulling down does not replace an existing saved display.
-4. Without a saved display, the app tries source PDFs from newest file-modification timestamp to oldest, falling back to creation time if needed. Equal timestamps use filename order. This is file order, not a guess about the newest clinical test date.
-5. It skips PDFs without clear STI results and continues until it finds a usable report. If none is found, the dashboard shows **Nothing to show yet**. Hidden files, subdirectories, symbolic links, non-PDFs, and the reserved generated-display filename family are excluded. A generated JSON summary renamed as a PDF is also recognized by its format marker and skipped.
+4. Without a saved display, the app tries source PDFs from newest file-modification timestamp to oldest, falling back to creation time if needed. Equal timestamps use filename order. 
+5. It skips PDFs without clear STI results and continues until it finds a usable report. If none is found, the dashboard shows **Nothing to show yet**. Hidden files, subdirectories, symbolic links, non-PDFs, and the reserved generated-display filename family are excluded. A generated JSON summary renamed as a PDF is also recognized by its format marker and skipped. The user is responsible for placing the file in the newly created folder.
 6. A matching report is displayed as vertically stacked, scrollable test/result cards and saved to the fixed JSON filename. The display includes the patient's name when explicitly labeled, a labeled collection/test/report date when found, and recognized test names/result values. Missing names/dates are marked as not found.
 7. **Scan for new results** explicitly searches the PDFs again and overwrites the same saved display after finding a usable report. There is no display history. If that search finds nothing usable, an existing valid display is kept and a message says so. Original PDFs are never overwritten.
-8. A cooperating app can open a local API request. My Status skips the intro for a valid request and shows the unverified destination scheme and an exact saved-results preview. Only **Share saved JSON** releases an encrypted summary. Don't share returns a status without results; Close/swipe sends nothing. A cold-start sharing request does not mount the dashboard or start its automatic scan; the dashboard resumes after the sharing view closes.
+8. A cooperating app can (eventually) open a local API request. My Status currently has the beta to an API request process for apps on the same device. The idea is that the API could be called from other on-device apps, like Tinder or Hinger, to display in their dashboards or profiles the same data My Status collects and stores in the JSON file. 
 
+### Note
 An unreadable, locked, oversized, or damaged PDF is skipped so older PDFs can be tried; a warning explains that the displayed report may not be the newest file. Folder, saved-file, and write errors are shown without exposing private paths. A damaged saved display is not silently replaced on startup: use Scan for new results to rebuild it or remove it in Files.
 
 ## Extraction scope and limitations
+
+* This section was AI generated
 
 This version supports **English PDFs, including scanned PDFs**, up to **25 MB and 40 pages per document**. It does not support photos, Word documents, or arbitrary JSON as laboratory sources.
 
@@ -27,6 +30,8 @@ This version supports **English PDFs, including scanned PDFs**, up to **25 MB an
 - This is a conservative, rule-based prototype, not a universal laboratory parser or a report-authentication system. Unfamiliar layouts may be skipped or only partially recognized, and OCR can misread text. The dashboard tells users to compare extracted values with the original report. Real laboratory layouts need validation with de-identified examples before relying on extraction accuracy.
 
 ## Recognized groups and public-health sources
+
+* This section was formatted by AI, sources were found by Author
 
 Coverage reviewed **December 6, 2026**. The [WHO STI fact sheet](https://www.who.int/news-room/fact-sheets/detail/sexually-transmitted-infections-%28stis%29) identifies eight pathogens associated with the greatest STI incidence. Comparing that list with the existing parser revealed missing HPV recognition. [CDC identifies Mycoplasma genitalium as a common STI](https://www.cdc.gov/mgen/about/index.html), which was also missing. Both groups have been added; existing coverage, including hepatitis C, is retained.
 
@@ -46,11 +51,11 @@ After updating the app, choose **Scan for new results** to apply the expanded re
 
 ## Saved file and privacy
 
-**This version retains one on-device results summary.** It contains the selected name, date/date label, and test/result pairs, plus a format marker and schema version. It does not contain the source filename/path, DOB, IDs, addresses, full extracted text, extra PDF copies, or a display history. The source PDFs and the saved summary remain until the user removes them or deletes the app. A saved display remains available even after the source PDF is removed. To discard these results, remove both the summary and source PDFs; deleting only the summary allows it to be rebuilt from remaining PDFs.
+The app contains the selected name, date/date label, and test/result pairs. It does not contain the source filename/path, DOB, IDs, addresses, full extracted text, extra PDF copies, or a display history. The intent is to prevent the display of PII. The source PDFs and the saved summary remain until the user removes them or deletes the app. A saved display remains available even after the source PDF is removed. To discard these results, remove both the summary and source PDFs; deleting only the summary allows it to be rebuilt from remaining PDFs.
 
 `SavedSTIReport` defines the fixed filename and versioned structure. `Codable` encodes only the declared display fields; the saved file is validated before loading. The filename stays stable if the app's display name changes. Names and health results remain identifying/sensitive information, and both source PDFs and the JSON summary are accessible through Files and local device file sharing.
 
-The Results directory requests complete Data Protection and backup exclusion on setup. The app's generated JSON uses protected atomic writes, coordinated with Files. Atomic replacement avoids leaving a half-written JSON file in the default location; an unsuccessful search never changes the previous file. Existing source files' protection classes are not changed by scanning. Apple's backup-exclusion flag is guidance, not a guarantee against backups or restored copies.
+The Results directory requests complete Data Protection and backup exclusion on setup. The app's generated JSON uses protected atomic writes, coordinated with Files. Atomic replacement avoids leaving a half-written JSON file in the default location; an unsuccessful search never changes the previous file. Existing source files' protection classes are not changed by scanning. 
 
 **Delete App** removes the app's local container, including its source PDFs and saved display. **Offload App** preserves documents and data; removing the Home Screen icon does not uninstall it. Copies elsewhere and device backups are outside the app's control.
 
@@ -58,9 +63,11 @@ The Results directory requests complete Data Protection and backup exclusion on 
 
 The app name stays in the top leading corner; **Help** stays in the top trailing corner. The dashboard shows scan progress, the empty state, saved result cards, or a recoverable error. **Scan for new results** stays at the bottom while results scroll. Default refreshes load the existing saved display; only the explicit scan action requests replacement.
 
-Help explains where to put PDFs, how selection and OCR work, saved-file priority/replacement, supported formats, extraction limits, and actual data retention. Its labeled Back button returns to the existing dashboard without replaying the intro. No sample patient data is shown in the production UI.
+Help explains where to put PDFs, how selection and OCR work, saved-file priority/replacement, supported formats, extraction limits, and actual data retention. Its labeled Back button returns to the existing dashboard without replaying the intro. 
 
 ## Local API for cooperating iOS apps
+
+* This section was generated by AI.
 
 The provider registers `mystatus` in `Configuration/Info.plist`. This is a local URL-scheme request/callback API, using SwiftUI's `onOpenURL` and `openURL`. It is not an HTTP endpoint or a silent/background read of another app's sandbox. An app such as Tinder would have to implement this protocol itself; nothing here changes or connects an existing third-party app.
 
@@ -128,6 +135,8 @@ The [Sources](#sources) section lists the Apple URL-routing and CryptoKit docume
 
 ## Configuration and implementation
 
+* This section was generated by AI.
+
 Change **`CFBundleDisplayName` in `Configuration/Info.plist`** to rename the app in one place. `AppIdentity.name` reads that value for the intro, dashboard, and Files instructions. Rebuild and run; the project/scheme/module need no rename. `ResultsFolder.name` defines the known input-folder name.
 
 The supplied Info.plist contains explicit boolean `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` values and is merged with generated metadata in Debug and Release. It is not copied as an ordinary bundle resource. No iCloud container or File Provider extension is used.
@@ -150,6 +159,8 @@ Test comments explain synthetic fixtures, deterministic clocks/file timestamps, 
 Medical, implementation, course-material, testing, and licensing references are consolidated under [Sources](#sources).
 
 ## Validation
+
+* This section was generated by AI.
 
 Open `STIResults.xcodeproj` on a Mac with an Xcode/iOS SDK supporting this project's iOS 26.5 deployment target and a compatible installed simulator runtime. Select the shared **STIResults** scheme and simulator, then run **Product > Test** (Command-U). The shared scheme includes both the unit and UI targets with coverage enabled.
 
@@ -197,6 +208,8 @@ On a simulator/device with synthetic reports:
 **Current verification status:** a native test run was attempted from this Windows workspace; the runner stopped at its macOS/Xcode prerequisite, so **no native unit/UI tests have executed here**. Swift syntax parsing, scheme/plist/source consistency checks, shell syntax validation, and an independent encrypted-fixture check can run here, but they do not type-check Apple SDK usage or establish app behavior, OCR/clinical extraction accuracy, device lock behavior, or backup behavior. Native compilation and the full unit/UI run remain required on a Mac. Visual animation quality, Dynamic Type/VoiceOver usability, actual app-to-app routing, deletion/offloading, and physical-device Data Protection still need the device checks above.
 
 ## Sources
+
+* This section was created with assistance from AI.
 
 Collected and reviewed **December 6, 2026**. This bibliography consolidates the references recorded in the implementation, project documentation, supplied course materials, and license review. Additional official API pages were checked while preparing this section to document the APIs already in use. Each entry identifies its role rather than implying that an entire linked guideline is implemented.
 
@@ -290,4 +303,4 @@ The component-by-component license inventory is [license.md](license.md). Its pr
 | Tree-sitter Swift project. [Swift grammar 0.7.4 license](https://github.com/alex-pinkus/tree-sitter-swift/blob/0.7.4/LICENSE). | Development-only Swift grammar licensing. |
 | Python Software Foundation. [CPython 3.14.3 license](https://github.com/python/cpython/blob/v3.14.3/LICENSE) and [Python component notices](https://docs.python.org/3.14/license.html). | Development-only source/configuration-check tooling licenses. |
 
-Implementation, tests, and documentation were developed with OpenAI Codex assistance in this project's development conversation, using the user's requirements and the references above. That conversation supplied product decisions; it is not a medical authority. The application itself has no OpenAI service integration.
+* Implementation, tests, and documentation were developed with OpenAI Codex assistance in this project's development conversation, using the user's requirements and the references above. That conversation supplied product decisions; it is not a medical authority. The application itself has no OpenAI service integration.

@@ -36,7 +36,8 @@ struct HelpView: View {
                 Text("Without a saved display, the app tries PDFs from newest file-modification date to oldest. It skips its own generated displays and keeps looking until it finds clear STI test/result pairs. If none are found, the dashboard shows Nothing to show yet.")
                 Text("Recognized test groups include chlamydia, gonorrhea, hepatitis B and C, herpes simplex, HIV, HPV, Mycoplasma genitalium (Mgen), syphilis, and trichomoniasis. Test names and results are matched without regard to capitalization.")
                 Text("Only results actually found in the report are shown. A missing test is not treated as a negative result, and Pap/cytology findings are not used to infer an HPV result.")
-                Text("PDFKit reads selectable text, and Vision recognizes text in scanned pages on this device. The display includes only the person's name, a labeled collection/test/report date, and the recognized test names and result values. Missing names or dates are marked as not found.")
+                Text("PDFKit reads selectable text, and Vision recognizes text in scanned pages on this device. The display shows the name on the report first, then Date tests were done, then the test names and result values. An explicitly labeled test/performed date is preferred.")
+                Text("If the performed date is missing, Date tests were done says Not found in report. Any available specimen collection or report-issued date is shown separately under its actual label. Names and dates are never filled from the filename, your device, today's date, or date of birth.")
                 Text("Extraction can miss or misread text. Compare the display with the original report. Reference ranges are not results, numeric values are not interpreted as positive or negative, and unfamiliar or ambiguous layouts may be skipped.")
             }
 

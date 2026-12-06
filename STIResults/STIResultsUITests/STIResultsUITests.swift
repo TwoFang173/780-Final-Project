@@ -1,10 +1,3 @@
-//
-//  STIResultsUITests.swift
-//  STIResultsUITests
-//
-//  Created by patron on 12/5/26.
-//
-
 import Foundation
 import XCTest
 

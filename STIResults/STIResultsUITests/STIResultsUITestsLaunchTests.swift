@@ -1,10 +1,3 @@
-//
-//  STIResultsUITestsLaunchTests.swift
-//  STIResultsUITests
-//
-//  Created by patron on 12/5/26.
-//
-
 import XCTest
 
 /// Capture launch appearance for Xcode's configured UI variants without changing

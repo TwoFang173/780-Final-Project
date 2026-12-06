@@ -63,6 +63,40 @@ struct ResultsRepositoryTests {
         #expect(loaded.skippedUnreadableFiles == false)
     }
 
+    @Test func sourceNamePerformedDateAndResultsStayTogetherWhenSavedAndShared() async throws {
+        let files = try ScanTestDirectory()
+        defer { files.cleanup() }
+        try files.add("source.pdf", text: """
+        Patient name: Example, Alex DOB: 01/01/1990
+        Collected: 2026-12-06
+        Test performed on: 2026-12-07
+        Reported: 2026-12-08
+        HIV Ag/Ab: Nonreactive
+        """, modified: 1)
+        let repository = ResultsRepository(documentsDirectory: files.documents, readText: syntheticReader)
+        let scanned = try await repository.loadDefault()
+        let initial = try #require(scanned.report)
+        #expect(initial.patientName == "Example, Alex")
+        #expect(initial.date == "2026-12-07")
+        #expect(initial.dateLabel == "Test date")
+        #expect(initial.results == [STITestResult(testName: "HIV Ag/Ab", result: "Nonreactive")])
+
+        // Reload from the saved JSON, not another PDF read, then export the same
+        // declared source fields used by the dashboard and sharing preview.
+        let savedOnly = ResultsRepository(documentsDirectory: files.documents, readText: { _ in
+            Issue.record("A saved default must not rescan source PDFs.")
+            throw ResultsError.unreadableDocument
+        })
+        let loaded = try await savedOnly.loadDefault()
+        let exported = try await savedOnly.savedJSONForSharing()
+        let snapshot = try #require(exported)
+        let decoded = try JSONDecoder().decode(SavedSTIReport.self, from: snapshot.json)
+        #expect(loaded.report == initial)
+        #expect(snapshot.report == initial)
+        #expect(decoded.report == initial)
+        #expect(decoded.report.header.testDate == "2026-12-07")
+    }
+
     @Test func noMatchingReportShowsEmptyAndCreatesNoDisplay() async throws {
         let files = try ScanTestDirectory()
         defer { files.cleanup() }

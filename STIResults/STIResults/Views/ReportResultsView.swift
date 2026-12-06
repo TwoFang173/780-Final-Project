@@ -5,20 +5,41 @@ struct ReportResultsView: View {
     let report: STIReport
 
     var body: some View {
+        let header = report.header
         // The dashboard and consent preview provide their own ScrollView. Reusing
         // this lazy content avoids nested scrolling and keeps both presentations aligned.
         LazyVStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("STI results")
-                    .font(.largeTitle.weight(.bold))
-                    .accessibilityAddTraits(.isHeader)
-                // Missing metadata is explicit; a name/date is never inferred from a
-                // filename, the device owner, or today's date just to fill the header.
-                Text(report.patientName ?? "Name not found in report")
-                    .font(.title3.weight(.semibold))
-                Text("\(report.dateLabel ?? "Report date"): \(report.date ?? "Not found")")
+                // Reading order is the source person's name, the date tests were
+                // performed, then the result cards. Never fill gaps from device/file
+                // metadata or relabel a specimen/report date as the performed date.
+                Text("Name on report")
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
+                Text(header.patientName)
+                    .font(.largeTitle.weight(.bold))
+                    .textSelection(.enabled)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("report.patientName")
+                Text("Date tests were done")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 8)
+                Text(header.testDate)
+                    .font(.title3.weight(.semibold))
+                    .accessibilityIdentifier("report.testDate")
+                if let supportingDate = header.supportingDate {
+                    Text(supportingDate)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("report.supportingDate")
+                }
             }
+
+            Text("Results")
+                .font(.title2.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("report.resultsHeading")
 
             // Text, Dynamic Type, and vertical cards avoid a wide table on small screens.
             // Results keep their source spelling; numeric values are not reclassified.

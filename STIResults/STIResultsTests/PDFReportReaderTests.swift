@@ -14,6 +14,9 @@ struct PDFReportReaderTests {
         try makePDF(scanned: false).write(to: url)
         let text = try PDFReportReader().readText(from: url)
         let report = try #require(STITextParser().parse(text))
+        #expect(report.patientName == "Example, Alex")
+        #expect(report.date == "2026-12-07")
+        #expect(report.dateLabel == "Test date")
         #expect(report.results.first?.result.lowercased() == "nonreactive")
     }
 
@@ -24,6 +27,9 @@ struct PDFReportReaderTests {
         try makePDF(scanned: true).write(to: url)
         let text = try PDFReportReader().readText(from: url)
         let report = try #require(STITextParser().parse(text))
+        #expect(report.patientName?.lowercased() == "example, alex")
+        #expect(report.date == "2026-12-07")
+        #expect(report.dateLabel == "Test date")
         #expect(report.results.first?.result.lowercased() == "nonreactive")
     }
 
@@ -77,7 +83,7 @@ struct PDFReportReaderTests {
                     (text as NSString).draw(at: point, withAttributes: [.font: UIFont.systemFont(ofSize: 18), .foregroundColor: UIColor.black])
                 }
             } else {
-                ("Patient name: Example, Alex\nCollected: 12/06/2026\n\nHIV Ag/Ab: Nonreactive" as NSString).draw(
+                ("Patient name: Example, Alex\nCollected: 2026-12-06\nTest date: 2026-12-07\n\nHIV Ag/Ab: Nonreactive" as NSString).draw(
                     in: bounds.insetBy(dx: 40, dy: 80),
                     withAttributes: [.font: UIFont.systemFont(ofSize: 26), .foregroundColor: UIColor.black]
                 )

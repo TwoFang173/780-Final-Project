@@ -45,12 +45,50 @@ struct STITextParserBoundaryTests {
             ["Collected: 12/06/2026", "Test date: 12/07/2026", "Reported: 12/08/2026"]
         ] {
             let report = try #require(STITextParser().parse((lines + ["RPR: Nonreactive"]).joined(separator: "\n")))
-            #expect(report.date == "12/06/2026")
-            #expect(report.dateLabel == "Collection date")
+            #expect(report.date == "12/07/2026")
+            #expect(report.dateLabel == "Test date")
         }
         let testDate = try #require(STITextParser().parse("Reported: 12/08/2026\nTest date: 12/07/2026\nRPR: Nonreactive"))
         #expect(testDate.date == "12/07/2026")
         #expect(testDate.dateLabel == "Test date")
+    }
+
+    @Test(arguments: [
+        "Test date", "Date tested", "Tested on", "Test performed",
+        "Tests performed", "Test performed on", "Tests performed date"
+    ])
+    func explicitPerformedDateLabelsTakePriorityRegardlessOfCase(_ label: String) throws {
+        for spelling in [label, label.uppercased(), label.lowercased()] {
+            let report = try #require(STITextParser().parse("""
+            Collected: 12/06/2026
+            Reported: 12/08/2026
+            \(spelling): 12/07/2026
+            RPR: Nonreactive
+            """))
+            #expect(report.date == "12/07/2026")
+            #expect(report.dateLabel == "Test date")
+        }
+    }
+
+    @Test func collectionDateRemainsLabeledWhenPerformedDateIsMissing() throws {
+        let report = try #require(STITextParser().parse("""
+        Collected: 12/06/2026
+        Reported: 12/08/2026
+        RPR: Nonreactive
+        """))
+        #expect(report.date == "12/06/2026")
+        #expect(report.dateLabel == "Collection date")
+        #expect(report.header.testDate == "Not found in report")
+        #expect(report.header.supportingDate == "Specimen collected: 12/06/2026")
+    }
+
+    @Test func conflictingPerformedDatesCannotBeResolvedUsingCollectionDate() {
+        #expect(STITextParser().parse("""
+        Collected: 12/06/2026
+        Test date: 12/07/2026
+        Test performed on: 12/08/2026
+        RPR: Nonreactive
+        """) == nil)
     }
 
     @Test func unicodeNamesAndPDFNonbreakingSpacesKeepOnlyAllowedFields() throws {

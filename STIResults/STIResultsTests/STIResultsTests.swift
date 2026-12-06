@@ -1,10 +1,3 @@
-//
-//  STIResultsTests.swift
-//  STIResultsTests
-//
-//  Created by patron on 12/5/26.
-//
-
 import Foundation
 import Testing
 @testable import STIResults

@@ -17,6 +17,10 @@ nonisolated struct STIReport: Codable, Equatable, Sendable {
     let dateLabel: String?
     let results: [STITestResult]
 
+    // Computed presentation data does not add fields to Codable's saved/exported
+    // schema. Both the dashboard and consent preview use the same metadata rules.
+    var header: ReportHeaderPresentation { ReportHeaderPresentation(report: self) }
+
     // Bounds and an explicit result vocabulary also apply when reading an edited cache.
     // This checks supported structure/content, not report authenticity or medical truth.
     var isValid: Bool {
@@ -28,6 +32,39 @@ nonisolated struct STIReport: Codable, Equatable, Sendable {
             STITextParser.isTestName($0.testName) &&
             STITextParser.isResultValue($0.result)
         }
+    }
+}
+
+/// Retain the source name/date spelling and distinguish the performed date from
+/// collection/issuance dates, including when opening an older saved JSON display.
+nonisolated struct ReportHeaderPresentation: Equatable, Sendable {
+    let patientName: String
+    let testDate: String
+    let supportingDate: String?
+
+    init(report: STIReport) {
+        patientName = Self.available(report.patientName) ?? "Name not found in report"
+        let date = Self.available(report.date)
+        switch report.dateLabel?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+        case "test date":
+            testDate = date ?? "Not found in report"
+            supportingDate = nil
+        case "collection date":
+            testDate = "Not found in report"
+            supportingDate = date.map { "Specimen collected: \($0)" }
+        case "report date":
+            testDate = "Not found in report"
+            supportingDate = date.map { "Report issued: \($0)" }
+        default:
+            // A missing/unknown label in an edited cache is not a test-date claim.
+            testDate = "Not found in report"
+            supportingDate = nil
+        }
+    }
+
+    private static func available(_ value: String?) -> String? {
+        guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return value
     }
 }
 

@@ -1,10 +1,3 @@
-//
-//  STIResultsApp.swift
-//  STIResults
-//
-//  Created by patron on 12/5/26.
-//
-
 import SwiftUI
 
 /// SwiftUI's entry point creates the scene and gives ContentView ownership of
