@@ -71,16 +71,42 @@ final class STIResultsUITests: XCTestCase {
     func testMalformedAPIRequestShowsErrorWithoutOpeningConsent() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(
+            app.staticTexts["dashboard.title"].waitForExistence(timeout: 8),
+            "The dashboard did not appear before sending the malformed request."
+        )
         // XCUIApplication.open exercises the real URL registration/SwiftUI handler,
         // unlike a unit test that calls the parser directly. Missing fields are invalid.
         let url = try XCTUnwrap(URL(string: "mystatus://api/v1/saved-results"))
         app.open(url)
         let alert = app.alerts["Could not open request"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            alert.waitForExistence(timeout: 5),
+            "A malformed API request must display the rejection alert."
+        )
+        let consent = app.descendants(matching: .any)["sharing.title"]
+        XCTAssertFalse(consent.exists, "A rejected request must not open a consent sheet.")
         alert.buttons["OK"].tap()
+
+        // Tapping OK starts an asynchronous presentation change. URL-driven launch
+        // may also recreate the scene/intro; wait for the actual dashboard instead of
+        // querying its toolbar during alert dismissal or scene restoration.
+        XCTAssertTrue(
+            alert.waitForNonExistence(timeout: 5),
+            "The rejection alert did not close after tapping OK."
+        )
+        XCTAssertTrue(
+            app.staticTexts["dashboard.title"].waitForExistence(timeout: 8),
+            "The dashboard did not return after the rejection alert closed."
+        )
+        XCTAssertTrue(
+            app.buttons["dashboard.help"].waitForExistence(timeout: 5),
+            "The dashboard Help button did not return after rejecting the request."
+        )
+        // Check the sheet itself as well as its action: an empty/error preview can
+        // have no Share button, which alone would not prove consent stayed closed.
+        XCTAssertFalse(consent.exists, "A malformed request left a consent sheet open.")
         XCTAssertFalse(app.buttons["sharing.approve"].exists)
-        XCTAssertTrue(app.buttons["dashboard.help"].exists)
     }
 
     @MainActor
