@@ -100,8 +100,9 @@ struct IntroView: View {
         }
     }
 
-    // Keep the name in the shared configuration. The SF Symbol is decorative and
-    // hidden from VoiceOver so it does not interrupt the app-name introduction.
+    // Keep the name in the shared configuration. The original named-image emblem
+    // shares its geometry with the Home Screen icon; no SF Symbol becomes a logo.
+    // Hide the decorative badge from VoiceOver so it does not interrupt the name.
     private var brand: some View {
         VStack(spacing: 22) {
             ZStack {
@@ -109,9 +110,11 @@ struct IntroView: View {
                     .fill(.white.opacity(0.06))
                 Circle()
                     .strokeBorder(.white.opacity(0.14), lineWidth: 1)
-                Image(systemName: "sparkles")
-                    .font(.system(size: 34, weight: .light))
-                    .foregroundStyle(Color(red: 0.60, green: 0.92, blue: 0.85))
+                Image("StatusEmblem")
+                    .renderingMode(.original)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 62, height: 62)
             }
             .frame(width: 92, height: 92)
             .accessibilityHidden(true)

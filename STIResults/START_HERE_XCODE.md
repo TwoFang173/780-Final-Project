@@ -58,6 +58,12 @@ On a fresh installation with no reports, expect **Nothing to show yet**. Open **
 
 To stop the debugging session, use Xcode's Stop button. Product > Run starts the app again; Product > Test starts the automated suites.
 
+### Check the Home Screen icon
+
+After **Command-R** installs the app, return to the simulator or device's Home Screen. **My Status** should have a navy tile with the same original teal emblem used in the intro. The project includes standard, dark, and tinted variants; the selected Home Screen appearance determines which is shown. In Xcode, open **STIResults > Assets > AppIcon** to inspect them, and **StatusEmblem** for the intro artwork. No artwork-generation tools are needed to build the committed assets.
+
+If an older tile remains after rebuilding, try **Product > Clean Build Folder**, then **Command-R** again. Keep the installed app's documents if they contain reports: deleting the app also removes its local Results folder.
+
 ## 4. Run all automated tests
 
 With the same scheme and simulator selected, choose **Product > Test** or press **Command-U**. No lab report needs to be added first.
@@ -172,5 +178,6 @@ The script uses the same shared scheme and creates a unique `TestResults/*.xcres
 - [Downloading and installing additional Xcode components](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)
 - [Managing files and folders in your Xcode project](https://developer.apple.com/documentation/xcode/managing-files-and-folders-in-your-xcode-project)
 - [Running tests and interpreting results](https://developer.apple.com/documentation/xcode/running-tests-and-interpreting-results)
+- [Configuring your app icon using an asset catalog](https://developer.apple.com/documentation/xcode/configuring-your-app-icon)
 
 For the app's full workflow and source bibliography, open [README.md](README.md). Component terms are in [license.md](license.md).
