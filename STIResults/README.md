@@ -6,6 +6,8 @@ For repeatable demos, see [test_demo](test_demo/README.md). After one Command-R 
 
 My Status is a SwiftUI iOS app for displaying selected details from local STD/STI lab-report PDFs. It has no account, login, backend, remote processing, or analytics. Integration with other apps is under development; the project includes an experimental local sharing protocol and caller example.
 
+For a two-step Update-button demo, run `python3 test_demo/update_demo.py old`, let the app generate its older JSON, then run `python3 test_demo/update_demo.py new`. The second step preserves that JSON and adds a newer PDF. Tap **Update My Status**, then optionally run `python3 test_demo/update_demo.py verify` to check the app-generated replacement. See the [demo guide](test_demo/README.md#test-the-update-my-status-button).
+
 ## App flow
 
 1. A short animated intro introduces the configured app name and transitions to the dashboard. Continue skips it; Reduce Motion uses fades without particles. 

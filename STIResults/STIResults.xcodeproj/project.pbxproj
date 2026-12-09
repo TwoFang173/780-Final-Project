@@ -35,6 +35,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		DA2C9307F16A4D7CBE840001 /* update_demo.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = update_demo.py; sourceTree = "<group>"; };
 		315CF78830C47722000DCB00 /* STIResults.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = STIResults.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		315CF79530C47723000DCB00 /* STIResultsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = STIResultsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		315CF79F30C47723000DCB00 /* STIResultsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = STIResultsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -132,6 +133,7 @@
 			children = (
 				DA2C9307F16A4D7CBE820003 /* README.md */,
 				DA2C9307F16A4D7CBE820002 /* seed_demo.py */,
+				DA2C9307F16A4D7CBE840001 /* update_demo.py */,
 				DA2C9307F16A4D7CBE820004 /* VerifyDemo.swift */,
 				DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */,
 				DA2C9307F16A4D7CBE820006 /* expected_results.json */,

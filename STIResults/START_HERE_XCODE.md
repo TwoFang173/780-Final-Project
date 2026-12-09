@@ -107,6 +107,8 @@ These instructions and the code were prepared from a Windows workspace. No nativ
 
 ## 7. Try a synthetic report manually
 
+To exercise the Update button with an older saved display, follow the [two-step demo](test_demo/README.md#test-the-update-my-status-button): run `python3 test_demo/update_demo.py old`, wait for its verified app-generated JSON, then run `python3 test_demo/update_demo.py new`. The older display remains until you tap **Update My Status**; `python3 test_demo/update_demo.py verify` checks the new JSON afterward.
+
 For any of the supplied PDFs, see [test_demo](test_demo/README.md). After one Command-R installation on a booted simulator, run `python3 test_demo/seed_demo.py`. It validates a random PDF from the Sample PDF folder, deletes all existing Results contents including JSON, copies the chosen PDF, and launches the app. `python3 test_demo/clear_demo.py` clears Results and opens the empty dashboard. Add `--no-launch` to either command to launch with Command-R yourself. Command-U includes all four PDF fixtures in isolated temporary folders.
 
 After launching the app normally, place a synthetic PDF directly in:

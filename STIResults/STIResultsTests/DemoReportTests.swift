@@ -46,6 +46,44 @@ struct DemoReportTests {
         #expect(reloaded.report == report)
     }
 
+    @Test func olderJSONStaysUntilDashboardExplicitlyUpdatesToTheNewerPDF() async throws {
+        let files = try ScanTestDirectory()
+        defer { files.cleanup() }
+        let olderPDF = files.directory.appendingPathComponent("old.pdf")
+        let newerPDF = files.directory.appendingPathComponent("new.pdf")
+        try FileManager.default.copyItem(at: fixture("sample-report-std-panel", extension: "pdf"), to: olderPDF)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 1)], ofItemAtPath: olderPDF.path)
+        let expectedOld = try JSONDecoder().decode(SavedSTIReport.self, from: Data(contentsOf: fixture("sample-report-std-panel.expected", extension: "json")))
+        let expectedNew = try JSONDecoder().decode(SavedSTIReport.self, from: Data(contentsOf: fixture("expected_results", extension: "json")))
+        let model = DashboardModel(repository: ResultsRepository(documentsDirectory: files.documents))
+
+        // First launch reads the real older PDF and generates the JSON through the
+        // repository. No expected-output JSON is copied into the Results directory.
+        await model.load()
+        #expect(model.errorMessage == nil)
+        #expect(model.report == expectedOld.report)
+        #expect(model.report?.header.collectionDate == "27.04.2016")
+        #expect(model.scanActionTitle == "Update \(AppIdentity.name)")
+        let olderJSON = try Data(contentsOf: files.savedURL)
+
+        try FileManager.default.copyItem(at: fixture("fictional_sti_report", extension: "pdf"), to: newerPDF)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 2)], ofItemAtPath: newerPDF.path)
+        await model.load()
+        #expect(model.report == expectedOld.report)
+        #expect(try Data(contentsOf: files.savedURL) == olderJSON)
+
+        // The dashboard button requests this explicit scan. It must select the newer
+        // PDF, overwrite the same JSON, and update the observed report together.
+        await model.load(scanNew: true)
+        #expect(model.errorMessage == nil)
+        #expect(model.report == expectedNew.report)
+        #expect(model.report?.header.collectionDate == "12/02/2026")
+        let updatedBytes = try Data(contentsOf: files.savedURL)
+        #expect(updatedBytes != olderJSON)
+        let updated = try JSONDecoder().decode(SavedSTIReport.self, from: updatedBytes)
+        #expect(updated.report == expectedNew.report)
+    }
+
     @Test func specimenSectionsKeepDifferencesButRejectConflictsWithinOneSpecimen() throws {
         let text = """
         Tests - Urine | Results | Reference Range
