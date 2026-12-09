@@ -16,6 +16,13 @@ final class DashboardModel {
         self.repository = repository
     }
 
+    /// Derive the label from the validated report already loaded into the dashboard.
+    /// Loading or saving a summary switches to Update without another filesystem
+    /// check or stored flag; an empty dashboard keeps Find. Branding stays centralized.
+    var scanActionTitle: String {
+        report == nil ? "Find \(AppIdentity.name)" : "Update \(AppIdentity.name)"
+    }
+
     /// Each invocation supersedes older work. Cancellation and identity checks keep
     /// an obsolete response (including errors/cleanup) from replacing newer UI state.
     func load(scanNew: Bool = false) async {
@@ -50,7 +57,7 @@ final class DashboardModel {
             guard request == currentRequest, !Task.isCancelled else { return }
             // Keep an already visible report on failure and never expose underlying
             // error text, which might contain patient information or private paths.
-            errorMessage = "Unlock your device and check the Results folder. If the saved display is damaged, choose Scan for new results to rebuild it from a PDF."
+            errorMessage = "Unlock your device and check the Results folder. If the saved display is damaged, choose \(scanActionTitle) to rebuild it from a PDF."
         }
     }
 }

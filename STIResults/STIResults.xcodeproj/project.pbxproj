@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		DA2C9307F16A4D7CBE820011 /* fictional_sti_report.pdf in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */; };
+		DA2C9307F16A4D7CBE820012 /* expected_results.json in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE820006 /* expected_results.json */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		315CF79630C47723000DCB00 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -31,6 +36,11 @@
 		DA2C9307F16A4D7CBE810002 /* START_HERE_XCODE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = START_HERE_XCODE.md; sourceTree = "<group>"; };
 		DA2C9307F16A4D7CBE810003 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		DA2C9307F16A4D7CBE810004 /* license.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = license.md; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE820002 /* seed_demo.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = seed_demo.py; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE820003 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE820004 /* VerifyDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerifyDemo.swift; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = fixtures/fictional_sti_report.pdf; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE820006 /* expected_results.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fixtures/expected_results.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -83,6 +93,7 @@
 				DA2C9307F16A4D7CBE810002 /* START_HERE_XCODE.md */,
 				DA2C9307F16A4D7CBE810003 /* README.md */,
 				DA2C9307F16A4D7CBE810004 /* license.md */,
+				DA2C9307F16A4D7CBE820001 /* test_demo */,
 				315CF78A30C47722000DCB00 /* STIResults */,
 				315CF79830C47723000DCB00 /* STIResultsTests */,
 				315CF7A230C47723000DCB00 /* STIResultsUITests */,
@@ -99,6 +110,18 @@
 				315CF79F30C47723000DCB00 /* STIResultsUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		DA2C9307F16A4D7CBE820001 /* test_demo */ = {
+			isa = PBXGroup;
+			children = (
+				DA2C9307F16A4D7CBE820003 /* README.md */,
+				DA2C9307F16A4D7CBE820002 /* seed_demo.py */,
+				DA2C9307F16A4D7CBE820004 /* VerifyDemo.swift */,
+				DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */,
+				DA2C9307F16A4D7CBE820006 /* expected_results.json */,
+			);
+			path = test_demo;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -228,6 +251,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA2C9307F16A4D7CBE820011 /* fictional_sti_report.pdf in Resources */,
+				DA2C9307F16A4D7CBE820012 /* expected_results.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

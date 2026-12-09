@@ -35,31 +35,17 @@ nonisolated struct STIReport: Codable, Equatable, Sendable {
     }
 }
 
-/// Retain the source name/date spelling and distinguish the performed date from
-/// collection/issuance dates, including when opening an older saved JSON display.
+/// Display only the specimen collection date. Legacy test/report dates remain
+/// distinguishable in old JSON and must never be relabeled as collection dates.
 nonisolated struct ReportHeaderPresentation: Equatable, Sendable {
     let patientName: String
-    let testDate: String
-    let supportingDate: String?
+    let collectionDate: String
 
     init(report: STIReport) {
         patientName = Self.available(report.patientName) ?? "Name not found in report"
-        let date = Self.available(report.date)
-        switch report.dateLabel?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
-        case "test date":
-            testDate = date ?? "Not found in report"
-            supportingDate = nil
-        case "collection date":
-            testDate = "Not found in report"
-            supportingDate = date.map { "Specimen collected: \($0)" }
-        case "report date":
-            testDate = "Not found in report"
-            supportingDate = date.map { "Report issued: \($0)" }
-        default:
-            // A missing/unknown label in an edited cache is not a test-date claim.
-            testDate = "Not found in report"
-            supportingDate = nil
-        }
+        let isCollection = report.dateLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
+            .caseInsensitiveCompare("Collection date") == .orderedSame
+        collectionDate = isCollection ? (Self.available(report.date) ?? "Not found in report") : "Not found in report"
     }
 
     private static func available(_ value: String?) -> String? {

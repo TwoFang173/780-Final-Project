@@ -1,0 +1,22 @@
+{
+  "format": "mystatus_stiresults_display",
+  "schemaVersion": 1,
+  "report": {
+    "patientName": "John Doe",
+    "date": "12/02/2026",
+    "dateLabel": "Collection date",
+    "results": [
+      { "testName": "Hepatitis C antibody [DBS]", "result": "Negative" },
+      { "testName": "HIV 1/2 Antigen/Antibody (4th Generation) [DBS]", "result": "Negative" },
+      { "testName": "Herpes 2 IgG (HSV 2) [DBS]", "result": "Negative" },
+      { "testName": "Syphilis IgG [DBS]", "result": "Negative" },
+      { "testName": "Chlamydia trachomatis DNA [Urine]", "result": "Negative" },
+      { "testName": "Neisseria gonorrhoeae DNA [Urine]", "result": "Negative" },
+      { "testName": "Trichomonas vaginalis DNA [Urine]", "result": "Negative" },
+      { "testName": "Chlamydia trachomatis DNA [Throat swab]", "result": "Negative" },
+      { "testName": "Neisseria gonorrhoeae DNA [Throat swab]", "result": "Negative" },
+      { "testName": "Chlamydia trachomatis DNA [Rectal swab]", "result": "Positive" },
+      { "testName": "Neisseria gonorrhoeae DNA [Rectal swab]", "result": "Negative" }
+    ]
+  }
+}

@@ -21,21 +21,46 @@ nonisolated struct STITextParser {
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " ")) }
             .filter { !$0.isEmpty }
         var results: [STITestResult] = []
-        var tableColumns: (test: Int, result: Int, count: Int)?
+        var tableColumns: (test: Int, result: Int, count: Int, headings: [String])?
+        var specimen: String?
+        var unsupportedSpecimen = false
 
         for (index, line) in lines.enumerated() {
             let columns = Self.columns(in: line)
             if let header = Self.resultColumns(in: columns) {
                 tableColumns = header
+                specimen = Self.specimenName(columns[header.test])
+                unsupportedSpecimen = false
                 continue
             }
+            if let section = Self.specimenName(line) {
+                specimen = section
+                unsupportedSpecimen = false
+                continue
+            }
+            // Never carry the previous specimen into an unfamiliar Tests section.
+            // Resume only at another supported table header, keeping ambiguity visible.
+            if Self.captures(#"^tests?\s*[-–—]"#, in: line) != nil {
+                tableColumns = nil
+                specimen = nil
+                unsupportedSpecimen = true
+            }
+            guard !unsupportedSpecimen else { continue }
 
             var pair: STITestResult?
             // A known header identifies the actual result column. Require at least
             // the header's cell count so a shortened row is not blindly indexed.
             // Empty cells must remain in place to keep Reference Range out of Result.
             if let tableColumns, columns.count >= tableColumns.count {
-                pair = Self.makeResult(name: columns[tableColumns.test], value: columns[tableColumns.result])
+                var value = columns[tableColumns.result]
+                // A numeric value's explicitly labeled Units cell belongs to that
+                // value. Do not append qualitative units or inspect reference ranges.
+                if let unit = Self.unitColumn(in: tableColumns.headings),
+                   Self.captures(#"^[<>≤≥]?\s*\d+(?:\.\d+)?$"#, in: value) != nil,
+                   !columns[unit].isEmpty {
+                    value += " " + columns[unit]
+                }
+                pair = Self.makeResult(name: columns[tableColumns.test], value: value)
             }
 
             // Also support explicit "HIV Ag/Ab: Nonreactive" / "... Result: ..." lines.
@@ -55,7 +80,13 @@ nonisolated struct STITextParser {
                 }
             }
 
-            if let pair {
+            if var pair {
+                // One assay can legitimately differ by specimen. Retain that source
+                // context in the display label rather than merge, discard, or reject
+                // a rectal positive merely because its urine counterpart is negative.
+                if let specimen {
+                    pair = STITestResult(testName: "\(pair.testName) [\(specimen)]", result: pair.result)
+                }
                 // Repeated headers/pages may repeat an identical result. Conflicting
                 // values for the same assay make the document ambiguous, so skip it.
                 if let existing = results.first(where: {
@@ -75,26 +106,43 @@ nonisolated struct STITextParser {
         // not choose arbitrarily between different patients or equally preferred dates.
         let names = lines.compactMap(Self.patientName)
         guard Set(names.map { $0.lowercased() }).count <= 1 else { return nil }
-        let dates = lines.compactMap(Self.reportDate)
-        let priority = dates.map(\.priority).min() ?? Int.max
-        let preferredDates = dates.filter { $0.priority == priority }
-        guard Set(preferredDates.map { $0.value.lowercased() }).count <= 1 else { return nil }
+        let dates = lines.compactMap(Self.collectionDate)
+        guard Set(dates.map { $0.lowercased() }).count <= 1 else { return nil }
 
         let report = STIReport(
             patientName: names.first,
-            date: preferredDates.first?.value,
-            dateLabel: preferredDates.first?.label,
+            date: dates.first,
+            dateLabel: dates.isEmpty ? nil : "Collection date",
             results: results
         )
         return report.isValid ? report : nil
     }
 
     /// Shared with OCR layout reconstruction so blank flag/result cells stay in place.
-    static func resultColumns(in columns: [String]) -> (test: Int, result: Int, count: Int)? {
+    static func resultColumns(in columns: [String]) -> (test: Int, result: Int, count: Int, headings: [String])? {
         let headings = columns.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-        guard let test = headings.firstIndex(where: { ["test", "test name", "analyte", "component"].contains($0) }),
+        guard let test = headings.firstIndex(where: {
+            ["test", "test name", "analysis", "analyte", "component"].contains($0) || specimenName($0) != nil
+        }),
               let result = headings.firstIndex(where: { ["result", "results", "value"].contains($0) }) else { return nil }
-        return (test, result, columns.count)
+        return (test, result, columns.count, headings)
+    }
+
+    private static func unitColumn(in headings: [String]) -> Int? {
+        headings.firstIndex { ["unit", "units"].contains($0) }
+    }
+
+    /// Only explicit, recognized specimen headings may qualify a result label.
+    static func specimenName(_ heading: String) -> String? {
+        if captures(#"^std panel\s*[-–—]\s*swab$"#, in: heading) != nil { return "Swab" }
+        guard let name = captures(#"^tests?\s*[-–—]\s*(dbs|urine|throat swab|rectal swab)$"#, in: heading)?.first else { return nil }
+        switch name.lowercased() {
+        case "dbs": return "DBS"
+        case "urine": return "Urine"
+        case "throat swab": return "Throat swab"
+        case "rectal swab": return "Rectal swab"
+        default: return nil
+        }
     }
 
     /// Shared by extraction and saved-file validation; a disease mentioned in prose
@@ -121,8 +169,10 @@ nonisolated struct STITextParser {
         // https://www.cdc.gov/mgen/about/index.html
         // Syphilis assay aliases (VDRL, TP-PA, FTA-ABS) are named by CDC:
         // https://www.cdc.gov/std/treatment-guidelines/syphilis.htm
-        return captures(#"^(?:mycoplasma genitalium\b|m(?:\.\s*|\s+)genitalium\b|mgen\b).*$"#, in: label) != nil || captures(
-            #"^(?:hiv(?:[-\s]?[12])?\b|human immunodeficiency\b|chlamydia(?: trachomatis)?\b|c\.\s*trachomatis\b|neisseria gonorrhoeae\b|n\.\s*gonorrhoeae\b|gonorrh(?:oea|ea)\b|syphilis\b|rpr\b|rapid plasma reagin\b|vdrl\b|venereal disease research laboratory\b|tp[\s-]?pa\b|fta[\s-]?abs\b|treponema pallidum\b|t\.\s*pallidum\b|hepatitis [bc]\b|hbsag\b|hbv\b|hcv\b|hsv[-\s]?[12]?\b|herpes simplex\b|genital herpes\b|trichomonas(?: vaginalis)?\b|trichomoniasis\b|t\.\s*vaginalis\b).*$"#,
+        // Some reports use "Herpes 2 IgG" instead of an HSV/simplex prefix. Limit
+        // numeric aliases to types 1/2; other generic herpes labels stay excluded.
+        return captures(#"^(?:(?:mycoplasma|mycopl\.)\s*genitalium\b|m(?:\.\s*|\s+)genitalium\b|mgen\b).*$"#, in: label) != nil || captures(
+            #"^(?:hiv(?:[-\s]?[12])?\b|human immunodeficiency\b|(?:chlamydia(?: trachomatis)?|chlam\.\s*trachomatis)\b|c\.\s*trachomatis\b|(?:neisseria|neiss\.)\s*gonorrhoeae\b|n\.\s*gonorrhoeae\b|gonorrh(?:oea|ea)\b|syphilis\b|rpr\b|rapid plasma reagin\b|vdrl\b|venereal disease research laboratory\b|tp[\s-]?pa\b|fta[\s-]?abs\b|treponema pallidum\b|t\.\s*pallidum\b|hepatitis [bc]\b|hbsag\b|hbv\b|hcv\b|hsv[-\s]?[12]?\b|herpes(?: simplex| [12])\b|genital herpes\b|(?:trichomonas(?: vaginalis)?|trichom\.\s*vaginalis)\b|trichomoniasis\b|t\.\s*vaginalis\b).*$"#,
             in: label
         ) != nil
     }
@@ -132,7 +182,7 @@ nonisolated struct STITextParser {
         // Preserve numeric values/units without interpreting a threshold or converting
         // them to positive/negative. No reference ranges or narrative comments are saved.
         return captures(
-            #"^(?:negative|positive|non[\s-]?reactive|reactive|not detected|detected|equivocal|indeterminate|inconclusive|pending|invalid|not performed|cancelled|canceled|[<>≤≥]?\s*\d+(?:\.\d+)?(?:\s*(?:index|s/co|coi|iu/ml|miu/ml|u/ml|copies/ml))?|\d+:\d+)$"#,
+            #"^(?:negative|positive|non[\s-]?reactive|reactive|not detected|detected|equivocal|indeterminate|inconclusive|pending|invalid|not performed|cancelled|canceled|[<>≤≥]?\s*\d+(?:\.\d+)?(?:\s*(?:index|ratio|s/co|coi|iu/ml|miu/ml|u/ml|copies/ml))?|\d+:\d+)$"#,
             in: value.trimmingCharacters(in: .whitespaces)
         ) != nil
     }
@@ -170,12 +220,12 @@ nonisolated struct STITextParser {
         return name
     }
 
-    private static func reportDate(_ line: String) -> (priority: Int, label: String, value: String)? {
+    private static func collectionDate(_ line: String) -> String? {
         guard let parts = captures(
-            #"^(test date|date tested|tested on|tests? performed(?: date| on)?|collection date|date collected|collected|specimen collected|report date|reported|result date|resulted)\s*:\s*(.+)$"#,
+            #"^(collection date|date collected|collected|specimen collected|sample collected|sampling date(?:\s*/\s*time)?)\s*:\s*(.+)$"#,
             in: line
         ), let date = captures(
-            #"^(\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{4}|[A-Za-z]{3,9} \d{1,2},? \d{4})(?:\b|$)"#,
+            #"^(\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-]\d{4}|[A-Za-z]{3,9} \d{1,2},? \d{4})(?:\b|$)"#,
             in: parts[1]
         )?.first else { return nil }
         // Validate the date but retain its source spelling to avoid changing ambiguous
@@ -186,16 +236,11 @@ nonisolated struct STITextParser {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.isLenient = false
-        let formats = ["yyyy-MM-dd", "M/d/yyyy", "M-d-yyyy", "MMM d, yyyy", "MMMM d, yyyy", "MMM d yyyy", "MMMM d yyyy"]
+        let formats = ["yyyy-MM-dd", "M/d/yyyy", "M-d-yyyy", "d.M.yyyy", "MMM d, yyyy", "MMMM d, yyyy", "MMM d yyyy", "MMMM d yyyy"]
         guard formats.contains(where: { formatter.dateFormat = $0; return formatter.date(from: date) != nil }) else { return nil }
-        let label = parts[0].lowercased()
-        // Prefer an explicitly labeled test/performed date, then collection, then
-        // report issuance. Preserve the date's kind so neither fallback is displayed
-        // as proof of when testing occurred. Conflicts at the preferred rank reject
-        // the report instead of selecting whichever date appeared first.
-        let isReportDate = ["report date", "reported", "result date", "resulted"].contains(label)
-        let priority = label.contains("collect") ? 1 : (isReportDate ? 2 : 0)
-        return (priority, priority == 0 ? "Test date" : (priority == 1 ? "Collection date" : "Report date"), date)
+        // Only the explicitly labeled collection/sampling date is retained. Received,
+        // completed, reported, performed, and birth dates are never fallback values.
+        return date
     }
 
     /// Centralize case-insensitive NSRegularExpression matching so labels and result

@@ -1,7 +1,13 @@
 import Foundation
 import CoreGraphics
 import PDFKit
+#if canImport(UIKit)
 import UIKit
+#else
+// The optional Mac demo validator compiles this same reader with AppKit. The iOS
+// target still uses UIKit; no desktop framework is linked into the application.
+import AppKit
+#endif
 import Vision
 
 /// Reads local PDFs only. PDFKit extracts embedded text; Vision handles scanned pages.
@@ -26,6 +32,7 @@ nonisolated struct PDFReportReader {
         }
 
         var pages: [String] = []
+        var previousTable: PDFTableLayout?
         for index in 0..<document.pageCount {
             try Task.checkCancellation()
             // PDFKit/UIKit create temporary page images. Foundation's autoreleasepool
@@ -33,6 +40,14 @@ nonisolated struct PDFReportReader {
             let text: String = try autoreleasepool {
                 guard let page = document.page(at: index) else { throw ResultsError.unreadableDocument }
                 let embedded = page.string ?? ""
+                // PDF streams may append field values after the rest of the page.
+                // PDFKit word selections recover their visual positions without OCR.
+                var positionedTable = previousTable?.canContinue == true ? previousTable : nil
+                let positioned = try positionedText(on: page, text: embedded, table: &positionedTable)
+                if STITextParser().parse(positioned) != nil {
+                    previousTable = positionedTable
+                    return positioned
+                }
                 // One usable parsed result is the threshold for keeping this page's
                 // embedded text, avoiding unnecessary OCR changes to usable text.
                 // This does not prove that every visible row exists in the text layer.
@@ -50,8 +65,15 @@ nonisolated struct PDFReportReader {
                     for: .mediaBox
                 )
                 // PDFKit returns a UIKit image; expose its bitmap for Vision's local OCR.
-                guard let cgImage = image.cgImage else { throw ResultsError.unreadableDocument }
-                let recognized = try recognizeText(in: cgImage)
+                #if canImport(UIKit)
+                let bitmap = image.cgImage
+                #else
+                let bitmap = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+                #endif
+                guard let cgImage = bitmap else { throw ResultsError.unreadableDocument }
+                var recognizedTable = previousTable?.canContinue == true ? previousTable : nil
+                let recognized = try recognizeText(in: cgImage, table: &recognizedTable)
+                previousTable = recognizedTable
                 return recognized.isEmpty ? embedded : recognized
             }
             pages.append(text)
@@ -59,6 +81,32 @@ nonisolated struct PDFReportReader {
         // Keep page boundaries as line breaks so adjacent page text is not fused into
         // a single test/value token. The parser checks conflicts across the full report.
         return pages.joined(separator: "\n")
+    }
+
+    /// PDFSelection maps UTF-16 word ranges to page rectangles, allowing the shared
+    /// layout helper to restore table cells and side-by-side form fields. Rotated
+    /// pages retain the existing raw-text/OCR fallback instead of guessing orientation.
+    private func positionedText(on page: PDFPage, text: String, table: inout PDFTableLayout?) throws -> String {
+        let bounds = page.bounds(for: .mediaBox)
+        // Bound the additional per-word PDFSelection work on unusually dense pages.
+        // Larger text layers retain the established raw-text/OCR fallback.
+        guard page.rotation == 0, bounds.width > 0, bounds.height > 0,
+              text.utf16.count <= 100_000 else { return "" }
+        let expression = try NSRegularExpression(pattern: #"\S+"#)
+        let matches = expression.matches(in: text, range: NSRange(text.startIndex..., in: text))
+        let fragments = try matches.compactMap { match -> PDFTextFragment? in
+            try Task.checkCancellation()
+            guard let range = Range(match.range, in: text),
+                  let selection = page.selection(for: match.range) else { return nil }
+            let box = selection.bounds(for: page)
+            guard !box.isEmpty, !box.isInfinite, !box.isNull else { return nil }
+            return PDFTextFragment(text: String(text[range]), box: CGRect(
+                x: (box.minX - bounds.minX) / bounds.width,
+                y: (box.minY - bounds.minY) / bounds.height,
+                width: box.width / bounds.width, height: box.height / bounds.height
+            ))
+        }
+        return PDFTextLayout.reconstruct(fragments, continuing: &table)
     }
 
     /// Files is allowed to edit these originals. Coordinate reads and take an in-memory
@@ -91,7 +139,7 @@ nonisolated struct PDFReportReader {
         return try outcome.get()
     }
 
-    private func recognizeText(in image: CGImage) throws -> String {
+    private func recognizeText(in image: CGImage, table: inout PDFTableLayout?) throws -> String {
         // Vision performs recognition on this bitmap. Select English explicitly
         // because the parser's labels/value vocabulary are currently English-only.
         let request = VNRecognizeTextRequest()
@@ -103,7 +151,7 @@ nonisolated struct PDFReportReader {
 
         // Vision works on device. Keep only confident text, then reconstruct horizontal
         // rows so a table's Result and Reference Range cells remain separate columns.
-        var fragments: [(text: String, box: CGRect)] = []
+        var fragments: [PDFTextFragment] = []
         let tokenPattern = try NSRegularExpression(pattern: #"\S+"#)
         for observation in request.results ?? [] {
             guard let candidate = observation.topCandidates(1).first, candidate.confidence >= 0.85 else { continue }
@@ -120,65 +168,13 @@ nonisolated struct PDFReportReader {
                 words.append((String(recognizedText[range]), rectangle.boundingBox))
             }
             if !words.isEmpty, words.count == matches.count {
-                fragments.append(contentsOf: words)
+                fragments.append(contentsOf: words.map { PDFTextFragment(text: $0.text, box: $0.box) })
             } else {
                 // If some word boxes are unavailable, retain the whole observation.
                 // Using only a partial word list could remove a real table cell.
-                fragments.append((recognizedText, observation.boundingBox))
+                fragments.append(PDFTextFragment(text: recognizedText, box: observation.boundingBox))
             }
         }
-        // Vision's normalized coordinates start at the lower left. Descending Y
-        // reconstructs top-to-bottom rows; a height-relative tolerance groups words
-        // on the same line despite small differences in recognized character boxes.
-        fragments.sort { $0.box.midY > $1.box.midY }
-        var rows: [[(text: String, box: CGRect)]] = []
-        for fragment in fragments {
-            if let last = rows.last, let anchor = last.first,
-               abs(anchor.box.midY - fragment.box.midY) <= max(anchor.box.height, fragment.box.height) * 0.5 {
-                rows[rows.count - 1].append(fragment)
-            } else {
-                rows.append([fragment])
-            }
-        }
-        var columnAnchors: [CGFloat]?
-        return rows.map { row in
-            let ordered = row.sorted { $0.box.minX < $1.box.minX }
-            var cells: [(text: String, box: CGRect)] = []
-            var previous: CGRect?
-            for fragment in ordered {
-                if let lastBox = previous {
-                    // Merge nearby words within a cell, but preserve larger gaps as
-                    // column boundaries. This is a layout heuristic, not a guarantee
-                    // that every laboratory's table can be reconstructed correctly.
-                    let columnGap = fragment.box.minX - lastBox.maxX
-                    if columnGap <= max(lastBox.height, fragment.box.height) * 1.2, !cells.isEmpty {
-                        let index = cells.count - 1
-                        cells[index].text += " " + fragment.text
-                        cells[index].box = cells[index].box.union(fragment.box)
-                        previous = fragment.box
-                        continue
-                    }
-                }
-                cells.append(fragment)
-                previous = fragment.box
-            }
-            if STITextParser.resultColumns(in: cells.map(\.text)) != nil {
-                columnAnchors = cells.map(\.box.minX)
-            } else if let anchors = columnAnchors, let first = cells.first,
-                      STITextParser.isTestName(first.text) {
-                // Align to the actual header positions. A blank Flag cell is retained,
-                // while a blank Result cell cannot pull the reference range into Result.
-                var aligned = Array(repeating: "", count: anchors.count)
-                for cell in cells {
-                    guard let index = anchors.indices.min(by: {
-                        abs(anchors[$0] - cell.box.minX) < abs(anchors[$1] - cell.box.minX)
-                    }) else { continue }
-                    let separator = aligned[index].isEmpty ? "" : " "
-                    aligned[index] += separator + cell.text
-                }
-                return aligned.joined(separator: "\t")
-            }
-            return cells.map(\.text).joined(separator: "\t")
-        }.joined(separator: "\n")
+        return PDFTextLayout.reconstruct(fragments, continuing: &table)
     }
 }

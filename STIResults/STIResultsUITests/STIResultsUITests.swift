@@ -22,9 +22,10 @@ final class STIResultsUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        // XCTest's wait allows the short intro and crossfade to finish without relying
-        // on a fixed test sleep or a particular frame rate on the simulator/device.
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 8))
+        // The scroll view identifies the dashboard independently of branding: its
+        // app-name toolbar item has been removed. Wait for the real screen instead
+        // of using a fixed sleep or relying on the simulator's animation frame rate.
+        XCTAssertTrue(app.scrollViews["dashboard.content"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["intro.continue"].waitForNonExistence(timeout: 2))
         // Navigation should work whether this installation's Results folder is empty
         // or already contains user files; UI tests never delete those files as a fixture.
@@ -35,7 +36,7 @@ final class STIResultsUITests: XCTestCase {
     func testReturningToAppKeepsDashboardVisible() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.scrollViews["dashboard.content"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["intro.continue"].waitForNonExistence(timeout: 2))
 
         // The intro belongs to this launch's in-memory state; briefly leaving the app
@@ -43,7 +44,7 @@ final class STIResultsUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         app.activate()
 
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.scrollViews["dashboard.content"].waitForExistence(timeout: 3))
         XCTAssertFalse(app.buttons["intro.continue"].exists)
     }
 
@@ -51,7 +52,7 @@ final class STIResultsUITests: XCTestCase {
     func testHelpOpensAndBackReturnsToDashboard() throws {
         let app = XCUIApplication()
         app.launch()
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.scrollViews["dashboard.content"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["intro.continue"].waitForNonExistence(timeout: 2))
 
         app.buttons["dashboard.help"].tap()
@@ -61,7 +62,7 @@ final class STIResultsUITests: XCTestCase {
         // The labeled Back button should pop Help and preserve the dashboard rather
         // than replaying the launch intro or presenting a second dashboard instance.
         app.buttons["help.back"].tap()
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.scrollViews["dashboard.content"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["help.title"].waitForNonExistence(timeout: 2))
         XCTAssertTrue(app.buttons["dashboard.help"].exists)
         XCTAssertFalse(app.buttons["intro.continue"].exists)
@@ -72,7 +73,7 @@ final class STIResultsUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(
-            app.staticTexts["dashboard.title"].waitForExistence(timeout: 8),
+            app.scrollViews["dashboard.content"].waitForExistence(timeout: 8),
             "The dashboard did not appear before sending the malformed request."
         )
         // XCUIApplication.open exercises the real URL registration/SwiftUI handler,
@@ -96,7 +97,7 @@ final class STIResultsUITests: XCTestCase {
             "The rejection alert did not close after tapping OK."
         )
         XCTAssertTrue(
-            app.staticTexts["dashboard.title"].waitForExistence(timeout: 8),
+            app.scrollViews["dashboard.content"].waitForExistence(timeout: 8),
             "The dashboard did not return after the rejection alert closed."
         )
         XCTAssertTrue(
@@ -131,7 +132,7 @@ final class STIResultsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["intro.continue"].exists)
         app.buttons["Close"].tap()
         XCTAssertTrue(consent.waitForNonExistence(timeout: 3))
-        XCTAssertTrue(app.staticTexts["dashboard.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews["dashboard.content"].waitForExistence(timeout: 5))
     }
 
     @MainActor

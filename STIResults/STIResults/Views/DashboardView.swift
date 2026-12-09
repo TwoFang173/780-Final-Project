@@ -38,22 +38,19 @@ struct DashboardView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: geometry.size.height)
                 }
+                // A stable content identifier lets UI tests recognize this screen
+                // without depending on an app-name toolbar label or available reports.
+                .accessibilityIdentifier("dashboard.content")
                 .refreshable {
                     // Pull-to-refresh reloads the default; it never opts into replacing it.
                     requestDefault()
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background { AppBackground(showsParticles: true) }
             .navigationBarTitleDisplayMode(.inline)
+            // Let the shared blue continue behind the navigation controls.
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .toolbar {
-                // Toolbar placements keep the configured name and Help in opposite
-                // top corners without relying on screen coordinates or fixed widths.
-                ToolbarItem(placement: .topBarLeading) {
-                    Text(AppIdentity.name)
-                        .font(.headline)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("dashboard.title")
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     // NavigationStack owns the pushed Help view and restores this
                     // dashboard, including its temporary state, when the user goes back.
@@ -66,7 +63,7 @@ struct DashboardView: View {
                     .accessibilityIdentifier("dashboard.help")
                 }
             }
-            .tint(.teal)
+            .tint(Color(red: 0.60, green: 0.92, blue: 0.85))
             .safeAreaInset(edge: .bottom) {
                 // This is the explicit authorization to replace the fixed saved display.
                 // Keep it visible while the list of individual test results scrolls.
@@ -74,10 +71,12 @@ struct DashboardView: View {
                     scanNewFiles = true
                     requestID = UUID()
                 } label: {
-                    Label("Scan for new results", systemImage: "doc.text.magnifyingglass")
+                    Label(model.scanActionTitle, systemImage: "doc.text.magnifyingglass")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                // Dark text maintains contrast against the pale teal button fill.
+                .foregroundStyle(.black)
                 .disabled(model.isWorking)
                 .accessibilityIdentifier("dashboard.scan")
                 .padding()
@@ -97,6 +96,9 @@ struct DashboardView: View {
                 }
             }
         }
+        // The background stays navy in either device appearance. Dark system
+        // styling keeps primary/secondary text and navigation controls readable.
+        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder
@@ -119,7 +121,7 @@ struct DashboardView: View {
             ContentUnavailableView {
                 Label("Nothing to show yet", systemImage: "tray")
             } description: {
-                Text("No readable STI results were found. Add a lab-report PDF to the \(ResultsFolder.name) folder, then choose Scan for new results. Open Help for the steps.")
+                Text("No readable STI results were found. Add a lab-report PDF to the \(ResultsFolder.name) folder, then choose \(model.scanActionTitle). Open Help for the steps.")
             }
             .accessibilityIdentifier("dashboard.empty")
         }

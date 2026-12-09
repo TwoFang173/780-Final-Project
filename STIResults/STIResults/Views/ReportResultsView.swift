@@ -10,9 +10,8 @@ struct ReportResultsView: View {
         // this lazy content avoids nested scrolling and keeps both presentations aligned.
         LazyVStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 8) {
-                // Reading order is the source person's name, the date tests were
-                // performed, then the result cards. Never fill gaps from device/file
-                // metadata or relabel a specimen/report date as the performed date.
+                // Collection anchors these results to the sample supplied. Never
+                // substitute a received, completion, reporting, DOB, or file date.
                 Text("Name on report")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -21,19 +20,13 @@ struct ReportResultsView: View {
                     .textSelection(.enabled)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("report.patientName")
-                Text("Date tests were done")
+                Text("Date collected")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.top, 8)
-                Text(header.testDate)
+                Text(header.collectionDate)
                     .font(.title3.weight(.semibold))
-                    .accessibilityIdentifier("report.testDate")
-                if let supportingDate = header.supportingDate {
-                    Text(supportingDate)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .accessibilityIdentifier("report.supportingDate")
-                }
+                    .accessibilityIdentifier("report.collectionDate")
             }
 
             Text("Results")

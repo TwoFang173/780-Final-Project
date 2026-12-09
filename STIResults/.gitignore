@@ -1,3 +1,4 @@
 # Generated Xcode build, coverage, and test-result artifacts; retain source/fixtures.
 .build/
 TestResults/
+__pycache__/

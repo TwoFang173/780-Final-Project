@@ -2,7 +2,9 @@
 
 For step-by-step Mac launch and test instructions, open [START_HERE_XCODE.md](START_HERE_XCODE.md). The guide, this README, and `license.md` are now explicit top-level entries in Xcode's Project navigator (Command-1).
 
-My Status is a SwiftUI iOS app for displaying selected details from local STD/STI lab-report PDFs. It has no account, login, backend, remote processing, or analytics. Cooperating apps can request the saved JSON through a local API, with the user's approval for each transfer. 
+For a repeatable fictional-PDF demo, see [test_demo](test_demo/README.md). After one Command-R installation on a simulator, run `python3 test_demo/seed_demo.py` from this folder. It validates the sample with production Swift sources, copies it into that simulator's Results folder, and launches the app. If saved results exist, choose **Update My Status**.
+
+My Status is a SwiftUI iOS app for displaying selected details from local STD/STI lab-report PDFs. It has no account, login, backend, remote processing, or analytics. Integration with other apps is under development; the project includes an experimental local sharing protocol and caller example.
 
 ## App flow
 
@@ -12,11 +14,11 @@ My Status is a SwiftUI iOS app for displaying selected details from local STD/ST
 4. Without a saved display, the app tries source PDFs from newest file-modification timestamp to oldest, falling back to creation time if needed. Equal timestamps use filename order. 
 5. It skips PDFs without clear STI results and continues until it finds a usable report. If none is found, the dashboard shows **Nothing to show yet**. Hidden files, subdirectories, symbolic links, non-PDFs, and the reserved generated-display filename family are excluded. A generated JSON summary renamed as a PDF is also recognized by its format marker and skipped. The user is responsible for placing the file in the newly created folder.
 6. A matching report is displayed as vertically stacked, scrollable test/result cards and saved to the fixed JSON filename. The display includes the patient's name when explicitly labeled, a labeled collection/test/report date when found, and recognized test names/result values. Missing names/dates are marked as not found.
-7. **Scan for new results** explicitly searches the PDFs again and overwrites the same saved display after finding a usable report. There is no display history. If that search finds nothing usable, an existing valid display is kept and a message says so. Original PDFs are never overwritten.
-8. A cooperating app can (eventually) open a local API request. My Status currently has the beta to an API request process for apps on the same device. The idea is that the API could be called from other on-device apps, like Tinder or Hinger, to display in their dashboards or profiles the same data My Status collects and stores in the JSON file. 
+7. The dashboard button reads **Find My Status** when no results are loaded and **Update My Status** when a saved report is displayed, including after an automatic JSON load or successful scan. Both actions search the PDFs and overwrite the same saved display after finding a usable report. There is no display history. If that search finds nothing usable, an existing valid display is kept and a message says so. Original PDFs are never overwritten.
+8. Integration with other apps is under development. Help presents this as a future feature; the experimental local API and caller example are documented below for development.
 
 ### Note
-An unreadable, locked, oversized, or damaged PDF is skipped so older PDFs can be tried; a warning explains that the displayed report may not be the newest file. Folder, saved-file, and write errors are shown without exposing private paths. A damaged saved display is not silently replaced on startup: use Scan for new results to rebuild it or remove it in Files.
+An unreadable, locked, oversized, or damaged PDF is skipped so older PDFs can be tried; a warning explains that the displayed report may not be the newest file. Folder, saved-file, and write errors are shown without exposing private paths. A damaged saved display is not silently replaced on startup: use the dashboard's Find/Update action to rebuild it or remove it in Files.
 
 ## Extraction scope and limitations
 
@@ -24,11 +26,12 @@ An unreadable, locked, oversized, or damaged PDF is skipped so older PDFs can be
 
 This version supports **English PDFs, including scanned PDFs**, up to **25 MB and 40 pages per document**. It does not support photos, Word documents, or arbitrary JSON as laboratory sources.
 
-- PDFKit reads embedded text. If a page has no recognized result pair in its text layer, the app renders it and uses Vision's accurate on-device text recognition. OCR rows are grouped by position to preserve table columns. Low-confidence OCR text is omitted.
+- PDFKit reads embedded text and word-selection rectangles, rebuilding visual rows when stream order differs from the page layout. If no usable positioned/raw text is found, the app renders the page and uses Vision's accurate on-device text recognition. Both paths share row/column reconstruction. Low-confidence OCR text is omitted.
 - `STITextParser` accepts header-labeled name/result columns, explicit `Test: Result` pairs, and immediately wrapped `Result:` values. With a table header, it selects the Result column, including when Reference Range comes first. Unlabeled columns and wrapped bare values are skipped because they may be reference ranges.
+- Explicit `Tests - DBS`, `Tests - Urine`, `Tests - Throat Swab`, and `Tests - Rectal Swab` headers qualify assay names by specimen. Different specimens stay separate, including differing results for the same assay; conflicts within one specimen still reject the report. Unknown specimen sections are skipped. Positioned form headers can pair a bare `Patient:` label with an adjacent multiword name; unpositioned text retains the explicit `Patient name:` requirement.
 - Recognized groups include HIV, chlamydia, gonorrhea, RPR/syphilis/treponemal assays, hepatitis B/C, HSV/genital herpes, HPV, Mycoplasma genitalium (Mgen), and trichomonas/trichomoniasis. Full recognized assay labels are retained, including subtype/method text.
 - Explicit qualitative values and limited numeric values/units are preserved. Numeric values are never converted to positive or negative using reference thresholds. Narrative interpretations and reference ranges are not saved as results.
-- Only explicitly labeled patient names are extracted. DOB, IDs, addresses, phone numbers, and other personal fields are excluded. Collection date takes precedence over test date, then report/result date; DOB is never substituted. Conflicting patient names, preferred dates, or results for the same assay cause the document to be skipped.
+- Only explicitly labeled patient names are extracted. DOB, IDs, addresses, phone numbers, and other personal fields are excluded. An explicitly labeled test/performed date takes precedence over collection date, then report/result date; DOB is never substituted. If the test date is missing, any collection/report date is labeled separately rather than presented as when testing occurred. Conflicting patient names, preferred dates, or results for the same assay cause the document to be skipped.
 - This is a conservative, rule-based prototype, not a universal laboratory parser or a report-authentication system. Unfamiliar layouts may be skipped or only partially recognized, and OCR can misread text. The dashboard tells users to compare extracted values with the original report. Real laboratory layouts need validation with de-identified examples before relying on extraction accuracy.
 
 ## Recognized groups and public-health sources
@@ -49,7 +52,7 @@ These sources inform label coverage, not diagnosis, result interpretation, or a 
 
 Matching is **case-insensitive** for assay labels, result tokens, table headings, patient/date labels, repeated field values, PDF extensions, and generated-name filtering. Original source capitalization is preserved in the display. Case-only duplicates are combined; genuinely different values still cause the report to be rejected as ambiguous. HPV's high-/low-risk assay qualifiers are allowed without permitting risk-assessment prose or vaccine records.
 
-After updating the app, choose **Scan for new results** to apply the expanded recognition to PDFs already in the folder. The saved-display priority rule still applies, so an existing JSON is not silently regenerated.
+After updating the app, choose **Update My Status** (or **Find My Status** if nothing is displayed) to apply the expanded recognition to PDFs already in the folder. The saved-display priority rule still applies, so an existing JSON is not silently regenerated.
 
 ## Saved file and privacy
 
@@ -63,9 +66,9 @@ The Results directory requests complete Data Protection and backup exclusion on 
 
 ## Dashboard and Help
 
-The app name stays in the top leading corner; **Help** stays in the top trailing corner. The dashboard shows scan progress, the empty state, saved result cards, or a recoverable error. **Scan for new results** stays at the bottom while results scroll. Default refreshes load the existing saved display; only the explicit scan action requests replacement.
+The dashboard has no app-name toolbar item; **Help** stays in the top trailing corner. Its background shares the intro's navy-to-blue/teal gradient and glow, with a stationary frame of the same particles. The background starts no timer or animation schedule. Dark system styling keeps text and controls readable against the blue in either device appearance. The dashboard shows scan progress, the empty state, saved result cards, or a recoverable error. The bottom button reads **Find My Status** without a loaded report and **Update My Status** with one, and stays visible while results scroll. Both labels use the configured app name. Default refreshes load the existing saved display; only this explicit action requests replacement.
 
-Help explains where to put PDFs, how selection and OCR work, saved-file priority/replacement, supported formats, extraction limits, and actual data retention. Its labeled Back button returns to the existing dashboard without replaying the intro. 
+Help uses the same static background and has three numbered sections: **1. Add your reports**, **2. View your results**, and **3. Future app integrations**. It gives the Files location and supported PDF limits, explains scanning for the most recent readable report and saving the displayed results as a separate file on the device, and notes that results not found are not displayed and missing test dates are marked. Future API integration is described only as under development. The privacy and removal sections cover on-device processing and managing local files without API instructions. Its labeled Back button returns to the existing dashboard without replaying the intro. Protocol details remain in this developer README.
 
 ## Local API for cooperating iOS apps
 
@@ -139,7 +142,7 @@ The [Sources](#sources) section lists the Apple URL-routing and CryptoKit docume
 
 * This section was generated by AI.
 
-Change **`CFBundleDisplayName` in `Configuration/Info.plist`** to rename the app in one place. `AppIdentity.name` reads that value for the intro, dashboard, and Files instructions. Rebuild and run; the project/scheme/module need no rename. `ResultsFolder.name` defines the known input-folder name.
+Change **`CFBundleDisplayName` in `Configuration/Info.plist`** to rename the app in one place. `AppIdentity.name` reads that value for the intro, dashboard action labels, Help, sharing preview, and Files instructions. Rebuild and run; the project/scheme/module need no rename. `ResultsFolder.name` defines the known input-folder name.
 
 The supplied Info.plist contains explicit boolean `UIFileSharingEnabled` and `LSSupportsOpeningDocumentsInPlace` values and is merged with generated metadata in Debug and Release. It is not copied as an ordinary bundle resource. No iCloud container or File Provider extension is used.
 
@@ -149,6 +152,7 @@ Build and run with **Command-R** to install the icon, then return to the device'
 
 - `ResultsFolder`: known location, directory protection/backup settings, and metadata checks.
 - `PDFReportReader`: coordinated bounded reads, PDF text, page rendering, and OCR. Original content exists temporarily in memory and is not logged or saved.
+- `PDFTextLayout`: shared word-position reconstruction for PDFKit and OCR, including blank result columns and spatially paired form fields. The optional Mac demo validator uses AppKit for thumbnails; the iOS build keeps UIKit.
 - `STITextParser`: deterministic field extraction, result association, ambiguity rejection, and PII filtering.
 - `STIReport` / `SavedSTIReport`: allowed display fields and saved schema.
 - `ResultsRepository`: background actor serializing PDF selection, default loads, and protected atomic replacement. UI work stays on MainActor. Data-only helpers opt out of the target's default MainActor isolation using Swift 6.2's `nonisolated` type annotation.
@@ -156,6 +160,7 @@ Build and run with **Command-R** to install the icon, then return to the device'
 - `DashboardModel` / `ResultsSharingModel`: MainActor presentation state using Observation's `@Observable`. Repository, sharing clock, and callback routing can be supplied by tests. Older responses cannot replace newer dashboard work; sharing requires approval of one preview, blocks duplicate sends, and ignores obsolete routing completions.
 - `DashboardView` / `ReportResultsView`: observed loading states and neutral result cards, without interpreting health status.
 - `IntroView` / `IntroParticleField`: cancellable SwiftUI animation and a pausable 30 Hz particle canvas.
+- `AppBackground` / `ParticleField`: shared intro colors and particle drawing. Dashboard and Help use a fixed elapsed time without a `TimelineView`; only the intro advances the particle clock.
 - `LocalResultsAPI` / `ResultsShareConsentView`: strict local protocol, encrypted response, and per-request preview/approval. The dashboard starts after the intro for normal launches and is paused while a sharing sheet is active.
 
 Comments beside significant routines and decision points explain both their purpose and their behavior: scene/state ownership, folder protection, coordinated reads and writes, OCR row/column reconstruction, conservative parsing, saved-display priority, cancellation, and consent/encryption boundaries. They identify the relevant Apple/Swift APIs and explain limits such as heuristic extraction, unverified scheme ownership, and the distinction between URL routing and confirmed delivery.
@@ -207,7 +212,7 @@ On a simulator/device with synthetic reports:
 1. Confirm the known folder and empty dashboard on first use; open Help and go Back.
 2. Add multiple PDFs with different modification dates. Make the newest unrelated and the next newest a panel. Confirm the panel is displayed and exactly one generated JSON appears.
 3. Check every extracted value against the original, including a positive result with a negative reference range, numeric values/units, missing names/dates, and a rasterized PDF. Check larger Dynamic Type and long assay names while scrolling.
-4. Add a newer panel and relaunch/pull down. Confirm the saved display stays the same. Choose Scan for new results and confirm the same JSON filename is replaced with the new values.
+4. Add a newer panel and relaunch/pull down. Confirm the saved display stays the same and the button reads Update My Status. Choose Update My Status and confirm the same JSON filename is replaced with the new values. With no loaded report, confirm the button reads Find My Status instead.
 5. Remove all source PDFs and rescan. Confirm the previous saved display is kept with an explicit message. Remove the saved JSON too and confirm the empty state returns.
 6. Exercise a locked/damaged PDF and corrupt saved JSON. Confirm older readable PDFs can be selected with a warning and a corrupt saved display needs an explicit rebuild.
 7. Verify protected writes, locked-device behavior, and Delete App versus Offload App on a passcode-protected device. Simulator metadata alone cannot prove physical-device lock or backup behavior.
@@ -224,6 +229,8 @@ The [Xcode start guide's Apple references](START_HERE_XCODE.md#apple-references)
 Collected and reviewed **December 6, 2026**. This bibliography consolidates the references recorded in the implementation, project documentation, supplied course materials, and license review. Additional official API pages were checked while preparing this section to document the APIs already in use. Each entry identifies its role rather than implying that an entire linked guideline is implemented.
 
 ### Medical information and assay terminology
+
+The December 7, 2026 demo update also checked [CDC's herpes overview](https://www.cdc.gov/herpes/about/index.html) for type 1/type 2 terminology used in explicit Herpes 1/2 assay labels; no result interpretation is added.
 
 These sources informed supported condition names and assay aliases. The app does not implement treatment guidance, screening schedules, clinical thresholds, report authentication, or a determination that someone is free of infection. The parser's result associations, date priority, processing limits, and conservative rejection rules are project design choices.
 
@@ -256,7 +263,8 @@ These local resources were reviewed for project scope, Swift fundamentals, and t
 | Official source | Application use |
 | --- | --- |
 | Apple. [State](https://developer.apple.com/documentation/swiftui/state), [NavigationStack](https://developer.apple.com/documentation/swiftui/navigationstack), and [dismiss](https://developer.apple.com/documentation/swiftui/environmentvalues/dismiss). | Transient view ownership, dashboard-to-Help navigation, and closing Help/consent presentations. |
-| Apple. [Canvas](https://developer.apple.com/documentation/swiftui/canvas), [TimelineView](https://developer.apple.com/documentation/swiftui/timelineview), and [accessibilityReduceMotion](https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityreducemotion). | Locally drawn intro particles, scheduled animation updates, and the Reduce Motion alternative. |
+| Apple. [Canvas](https://developer.apple.com/documentation/swiftui/canvas), [TimelineView](https://developer.apple.com/documentation/swiftui/timelineview), and [accessibilityReduceMotion](https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityreducemotion). | Shared locally drawn particles, a schedule for the intro only, static dashboard/Help decoration, and the Reduce Motion alternative. |
+| Apple. [preferredColorScheme(_:)](https://developer.apple.com/documentation/swiftui/view/preferredcolorscheme(_:)), [scrollContentBackground(_:)](https://developer.apple.com/documentation/swiftui/view/scrollcontentbackground(_:)), and [toolbarBackgroundVisibility(_:for:)](https://developer.apple.com/documentation/swiftui/view/toolbarbackgroundvisibility(_:for:)). | Readable dark controls on the navy background, removal of Help's default List fill, and extending the shared blue behind navigation controls. |
 | Apple. [App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons), [Configuring your app icon using an asset catalog](https://developer.apple.com/documentation/xcode/configuring-your-app-icon), and [SF Symbols](https://developer.apple.com/design/human-interface-guidelines/sf-symbols). | Home Screen icon sizing, system-applied corner masks, standard/dark/tinted assets, and the restriction that requires original branding artwork instead of SF Symbols. |
 | Pillow project. [Image](https://pillow.readthedocs.io/en/stable/reference/Image.html) and [ImageDraw](https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html). | Development-only rasterization of original geometric artwork, antialiasing, grayscale conversion, and PNG output in `Scripts/generate_app_icon.py`. |
 | Apple. [Observable macro](https://developer.apple.com/documentation/observation/observable()). | Observable dashboard/sharing models whose decisions can be tested independently of SwiftUI rendering. |
@@ -265,6 +273,8 @@ These local resources were reviewed for project scope, Swift fundamentals, and t
 | Apple. [JSONEncoder](https://developer.apple.com/documentation/foundation/jsonencoder) and [JSONDecoder](https://developer.apple.com/documentation/foundation/jsondecoder). | Codable serialization of the declared saved-display schema and re-encoding approved export fields. |
 
 ### PDF/OCR, file access, and retention
+
+Additional demo references: Apple's [PDFPage](https://developer.apple.com/documentation/pdfkit/pdfpage), [PDFSelection.bounds(for:)](https://developer.apple.com/documentation/pdfkit/pdfselection/bounds(for:)), and [NSImage.cgImage(forProposedRect:context:hints:)](https://developer.apple.com/documentation/appkit/nsimage/cgimage(forproposedrect:context:hints:)) for word-selection geometry and the Mac-only thumbnail bridge.
 
 | Official source | Application use |
 | --- | --- |
@@ -291,6 +301,8 @@ The `mystatus://` routes, JSON format marker/schema, callback fields, expiry/siz
 
 ### Unit tests, integration tests, and UI automation
 
+The demo helper uses Apple's [Getting the Most out of Simulator, WWDC 2019](https://developer.apple.com/videos/play/wwdc2019/418/) for `simctl` container access; installed `xcrun simctl help` describes the selected version. Python's [subprocess](https://docs.python.org/3/library/subprocess.html), [pathlib](https://docs.python.org/3/library/pathlib.html), and [os](https://docs.python.org/3/library/os.html) references cover shell-free invocation, bounded paths, and exclusive atomic copying.
+
 | Official source | Application use |
 | --- | --- |
 | Apple. [Migrating a test from XCTest](https://developer.apple.com/documentation/testing/migratingfromxctest). | Swift Testing suite organization, assertions, parameterized cases, and asynchronous test patterns; XCTest remains the UI-automation framework. |
@@ -300,11 +312,13 @@ The `mystatus://` routes, JSON format marker/schema, callback fields, expiry/siz
 | Apple. [waitForExistence(timeout:)](https://developer.apple.com/documentation/xcuiautomation/xcuielement/waitforexistence(timeout:)) and [waitForNonExistence(timeout:)](https://developer.apple.com/documentation/xcuiautomation/xcuielement/waitfornonexistence(timeout:)). | Condition-based synchronization with alert dismissal and dashboard restoration. |
 | Apple. [PDFDocument.dataRepresentation(options:)](https://developer.apple.com/documentation/pdfkit/pdfdocument/datarepresentation(options:)), [userPasswordOption](https://developer.apple.com/documentation/pdfkit/pdfdocumentwriteoption/userpasswordoption), and [ownerPasswordOption](https://developer.apple.com/documentation/pdfkit/pdfdocumentwriteoption/ownerpasswordoption). | Generation of a synthetic locked-PDF fixture for rejection tests. |
 
-Test names, patient details, dates, report text, and cryptographic fixture keys are synthetic. No patient-report dataset or external laboratory-result API was used to develop the fixtures. Independent encryption-fixture checks and syntax parsing are development checks; they do not replace native iOS tests or establish medical extraction accuracy.
+Generated test names, patient details, dates, report text, and cryptographic keys are synthetic. The [user-supplied fictional report](test_demo/fixtures/fictional_sti_report.pdf) is an additional test-only layout fixture, retaining its printed copyright and fictional marker. Its [expected output](test_demo/fixtures/expected_results.json) was checked against the displayed table; its medical explanation text is not clinical guidance used by the app. No real patient dataset or external laboratory-result API is used. Independent PDF geometry/encryption checks and syntax parsing do not replace native iOS tests or establish medical extraction accuracy.
 
 ### Licenses and development-tool provenance
 
 The component-by-component license inventory is [license.md](license.md). Its primary sources, also used in the project's licensing review, are:
+
+The December 7 demo review also used the [pypdf 7.3.0 license](https://github.com/py-pdf/pypdf/blob/7.3.0/LICENSE) and [pypdfium2/PDFium licensing overview](https://github.com/pypdfium2-team/pypdfium2#licensing) for the optional, non-shipping PDF-review tools. The Mac demo helper itself uses Python's standard library and the installed Apple frameworks.
 
 | Official source | Information used |
 | --- | --- |

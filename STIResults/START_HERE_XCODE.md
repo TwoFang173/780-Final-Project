@@ -107,6 +107,8 @@ These instructions and the code were prepared from a Windows workspace. No nativ
 
 ## 7. Try a synthetic report manually
 
+For the supplied fictional PDF, see [test_demo](test_demo/README.md). After one Command-R installation on a booted simulator, run `python3 test_demo/seed_demo.py` from this project folder. It validates and copies the PDF, then launches the app. Add `--no-launch` to launch with Command-R yourself. If saved results already exist, choose **Update My Status**. The Xcode navigator includes `test_demo`; Command-U includes the real-PDF tests using isolated temporary folders.
+
 After launching the app normally, place a synthetic PDF directly in:
 
 `Files > Browse > On My iPhone / On My iPad > My Status > Results`
@@ -131,9 +133,9 @@ xcrun simctl get_app_container <SIMULATOR-UDID> <APP-BUNDLE-IDENTIFIER> data
 
 Replace the placeholders with the selected simulator's UUID and the app target's Bundle Identifier from Xcode's Signing & Capabilities settings. The second command prints a directory. In Finder, choose **Go > Go to Folder**, paste that directory followed by `/Documents/Results`, and copy the PDF there.
 
-Back in the app, choose **Scan for new results**. Expect the source name first, the test date next, then the result cards. This fixture's performed date is December 6; collection and issuance dates are different intentionally.
+Back in the app, choose **Find My Status** (or **Update My Status** if saved results are already displayed). Expect the source name first, the test date next, then the result cards. This fixture's performed date is December 6; collection and issuance dates are different intentionally.
 
-The app creates `mystatus_stiresults_display.json`. That saved summary remains the default even after another PDF is added. Choose **Scan for new results** to replace it. If the performed date is unavailable, the display marks it as not found and identifies an available collection/report date separately.
+The app creates `mystatus_stiresults_display.json`. After a successful scan or automatic load of this summary, the button reads **Update My Status**. That saved summary remains the default even after another PDF is added. Choose **Update My Status** to replace it. If the performed date is unavailable, the display marks it as not found and identifies an available collection/report date separately.
 
 ## 8. Optional: run on your own iPhone or iPad
 
@@ -153,7 +155,7 @@ Device setup/signing is an Apple development requirement. The app itself continu
 | Signing/provisioning failure | Confirm whether you selected a simulator or a physical device. For a physical device, finish Team, Bundle Identifier, pairing, and Developer Mode setup as requested by Xcode. |
 | Build fails before tests start | Open the Issue navigator with Command-5 and inspect the first compiler error; later errors may be consequences of it. |
 | A test fails | Open its failure in the Test navigator. Record the first assertion/error, test name, Xcode version, and destination OS when asking for help. |
-| App still shows older results | The saved JSON wins by design. Use Scan for new results after changing PDFs or updating extraction rules. |
+| App still shows older results | The saved JSON wins by design. Use Update My Status after changing PDFs or updating extraction rules. |
 
 ## 10. Optional: run tests from Mac Terminal
 

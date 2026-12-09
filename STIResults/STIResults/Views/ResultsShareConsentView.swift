@@ -27,7 +27,7 @@ struct ResultsShareConsentView: View {
                         .textSelection(.enabled)
                     Text("Continue only if you just requested this from an app you trust. iOS cannot verify an app's identity from this scheme.")
                     Text("Sharing includes the name, date, test names, and results shown below. The receiving app can keep or upload its copy under its own policies. No original PDF or other extracted fields are sent.")
-                    Text("This sends the current saved display. It may be older than PDFs in your folder. Close and scan for new results first if needed.")
+                    Text("This sends the current saved display. It may be older than PDFs in your folder. Close and update your status from the dashboard first if needed.")
                         .foregroundStyle(.secondary)
                     if model.isLoading {
                         ProgressView("Loading saved display…")

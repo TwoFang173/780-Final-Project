@@ -25,21 +25,7 @@ struct IntroView: View {
 
     var body: some View {
         ZStack {
-            // Native gradients give the intro its depth without image assets or downloads.
-            LinearGradient(
-                colors: [Color(red: 0.03, green: 0.09, blue: 0.16), Color(red: 0.06, green: 0.19, blue: 0.25)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .overlay {
-                RadialGradient(
-                    colors: [Color.teal.opacity(0.25), .clear],
-                    center: .center,
-                    startRadius: 20,
-                    endRadius: 340
-                )
-            }
-            .ignoresSafeArea()
+            AppBackground()
 
             // Read the system's Reduce Motion setting through SwiftUI's environment.
             // A static background and fades replace both particles and horizontal travel.
