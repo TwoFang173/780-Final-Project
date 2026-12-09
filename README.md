@@ -17,3 +17,6 @@ python3 test_demo/clear_demo.py
 python3 test_demo/seed_demo.py --verify-all
 
 ### Demo "Update My Status" button:
+python3 test_demo/update_demo.py old
+python3 test_demo/update_demo.py new
+python3 test_demo/update_demo.py verify
