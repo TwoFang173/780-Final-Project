@@ -44,7 +44,7 @@ nonisolated struct ReportHeaderPresentation: Equatable, Sendable {
     init(report: STIReport) {
         patientName = Self.available(report.patientName) ?? "Name not found in report"
         let isCollection = report.dateLabel?.trimmingCharacters(in: .whitespacesAndNewlines)
-            .caseInsensitiveCompare("Collection date") == .orderedSame
+            .lowercased() == "collection date"
         collectionDate = isCollection ? (Self.available(report.date) ?? "Not found in report") : "Not found in report"
     }
 

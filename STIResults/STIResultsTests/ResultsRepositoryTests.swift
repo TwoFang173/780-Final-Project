@@ -63,7 +63,7 @@ struct ResultsRepositoryTests {
         #expect(loaded.skippedUnreadableFiles == false)
     }
 
-    @Test func sourceNamePerformedDateAndResultsStayTogetherWhenSavedAndShared() async throws {
+    @Test func sourceNameCollectionDateAndResultsStayTogetherWhenSavedAndShared() async throws {
         let files = try ScanTestDirectory()
         defer { files.cleanup() }
         try files.add("source.pdf", text: """
@@ -77,8 +77,8 @@ struct ResultsRepositoryTests {
         let scanned = try await repository.loadDefault()
         let initial = try #require(scanned.report)
         #expect(initial.patientName == "Example, Alex")
-        #expect(initial.date == "2026-12-07")
-        #expect(initial.dateLabel == "Test date")
+        #expect(initial.date == "2026-12-06")
+        #expect(initial.dateLabel == "Collection date")
         #expect(initial.results == [STITestResult(testName: "HIV Ag/Ab", result: "Nonreactive")])
 
         // Reload from the saved JSON, not another PDF read, then export the same
@@ -94,7 +94,7 @@ struct ResultsRepositoryTests {
         #expect(loaded.report == initial)
         #expect(snapshot.report == initial)
         #expect(decoded.report == initial)
-        #expect(decoded.report.header.testDate == "2026-12-07")
+        #expect(decoded.report.header.collectionDate == "2026-12-06")
     }
 
     @Test func noMatchingReportShowsEmptyAndCreatesNoDisplay() async throws {

@@ -43,4 +43,35 @@ struct PDFTextLayoutTests {
         #expect(report.patientName == nil)
         #expect(report.date == nil)
     }
+
+    @Test func genericHeaderContinuesOntoAPageWithoutItsOwnHeader() throws {
+        var table: PDFTableLayout?
+        _ = PDFTextLayout.reconstruct([
+            word("Test Name", 0.05, 0.8), word("Result", 0.45, 0.8),
+            word("Reference Range", 0.75, 0.8, 0.2),
+            word("HIV", 0.05, 0.7), word("Negative", 0.45, 0.7)
+        ], continuing: &table)
+        let second = PDFTextLayout.reconstruct([
+            word("RPR", 0.05, 0.8), word("Reactive", 0.45, 0.8), word("Nonreactive", 0.75, 0.8)
+        ], continuing: &table)
+        let report = try #require(STITextParser().parse(second))
+        #expect(report.results == [STITestResult(testName: "RPR", result: "Reactive")])
+    }
+
+    @Test func detachedColonAndTimestampStillYieldOnlyCollectionDate() throws {
+        let text = PDFTextLayout.reconstruct([
+            word("Collected", 0.05, 0.9), word(": 4/6/2021", 0.25, 0.9), word("11:18:00AM", 0.40, 0.9),
+            word("RPR: Nonreactive", 0.05, 0.7, 0.30)
+        ])
+        let report = try #require(STITextParser().parse(text))
+        #expect(report.date == "4/6/2021")
+    }
+
+    @Test func numericResultRetainsItsExplicitRatioUnitWithoutInterpretingReference() throws {
+        let report = try #require(STITextParser().parse("""
+        Test Name | Results | Units | Bio. Ref. Interval
+        CHLAMYDIA TRACHOMATIS IgG ANTIBODY, SERUM (EIA) | 44.00 | RATIO | <0.8
+        """))
+        #expect(report.results.first?.result == "44.00 RATIO")
+    }
 }

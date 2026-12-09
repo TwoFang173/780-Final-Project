@@ -18,7 +18,7 @@ def sample_pdfs(directory):
     """Discover every regular PDF, case-insensitively, without following file links."""
     if not directory.is_dir():
         raise DemoError("Sample PDF folder not found. Use --samples-dir <path>.")
-    files = sorted((p for p in directory.iterdir() if p.is_file() and not p.is_symlink()
+    files = sorted((p for p in directory.iterdir() if p.is_file() and not p.is_symlink() and not p.name.startswith(".")
                     and p.suffix.lower() == ".pdf"), key=lambda p: p.name.casefold())
     if not files:
         raise DemoError("No PDFs were found in the sample folder.")
@@ -84,13 +84,13 @@ def main(argv=None):
                 verify_pdf(source, executable)
             return 0
         source = random.choice(candidates)
+        print("Selected:", source.name)
         verify_pdf(source, executable)  # A failure must never delete the existing display.
         if args.verify_only:
             return 0
         bundle, container = locate_app(args)
         stop_app(args.simulator, bundle)
         destination, count = replace_with_sample(source, container)
-        print("Selected:", source.name)
         print("Cleared", count, "Results entries (including saved JSON); copied:", destination)
         launch_app(args, bundle)
         print("The app will scan this PDF on launch. Use the same simulator for Command-R.")

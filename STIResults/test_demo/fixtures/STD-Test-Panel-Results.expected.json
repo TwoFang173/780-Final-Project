@@ -1,0 +1,43 @@
+{
+  "format": "mystatus_stiresults_display",
+  "schemaVersion": 1,
+  "report": {
+    "patientName": null,
+    "date": null,
+    "dateLabel": null,
+    "results": [
+      {
+        "testName": "HEPATITIS B SURFACE ANTIGEN",
+        "result": "NON-REACTIVE"
+      },
+      {
+        "testName": "HEPATITIS C ANTIBODY",
+        "result": "NON-REACTIVE"
+      },
+      {
+        "testName": "HSV 1 IGG TYPE SPECIFIC AB",
+        "result": ">5.00"
+      },
+      {
+        "testName": "HSV 2 IGG TYPE SPECIFIC AB",
+        "result": "0.11"
+      },
+      {
+        "testName": "HIV 1/2 EIA AB SCREEN",
+        "result": "NON-REACTIVE"
+      },
+      {
+        "testName": "CHLAMYDIA TRACHOMATIS RNA, TMA",
+        "result": "NOT DETECTED"
+      },
+      {
+        "testName": "NEISSERIA GONORRHOEAE RNA, TMA",
+        "result": "NOT DETECTED"
+      },
+      {
+        "testName": "RPR (DX) W/REFL TITER AND",
+        "result": "NON-REACTIVE"
+      }
+    ]
+  }
+}

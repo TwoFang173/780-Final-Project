@@ -9,6 +9,12 @@
 /* Begin PBXBuildFile section */
 		DA2C9307F16A4D7CBE820011 /* fictional_sti_report.pdf in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */; };
 		DA2C9307F16A4D7CBE820012 /* expected_results.json in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE820006 /* expected_results.json */; };
+		DA2C9307F16A4D7CBE830021 /* S236.pdf in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE830004 /* S236.pdf */; };
+		DA2C9307F16A4D7CBE830022 /* S236.expected.json in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE830005 /* S236.expected.json */; };
+		DA2C9307F16A4D7CBE830023 /* sample-report-std-panel.pdf in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE830006 /* sample-report-std-panel.pdf */; };
+		DA2C9307F16A4D7CBE830024 /* sample-report-std-panel.expected.json in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE830007 /* sample-report-std-panel.expected.json */; };
+		DA2C9307F16A4D7CBE830025 /* STD-Test-Panel-Results.pdf in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE830008 /* STD-Test-Panel-Results.pdf */; };
+		DA2C9307F16A4D7CBE830026 /* STD-Test-Panel-Results.expected.json in Resources */ = {isa = PBXBuildFile; fileRef = DA2C9307F16A4D7CBE830009 /* STD-Test-Panel-Results.expected.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +47,15 @@
 		DA2C9307F16A4D7CBE820004 /* VerifyDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VerifyDemo.swift; sourceTree = "<group>"; };
 		DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = fixtures/fictional_sti_report.pdf; sourceTree = "<group>"; };
 		DA2C9307F16A4D7CBE820006 /* expected_results.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fixtures/expected_results.json; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830001 /* clear_demo.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = clear_demo.py; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830002 /* demo_support.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = demo_support.py; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830003 /* samples.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fixtures/samples.json; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830004 /* S236.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = fixtures/S236.pdf; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830005 /* S236.expected.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fixtures/S236.expected.json; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830006 /* sample-report-std-panel.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = fixtures/sample-report-std-panel.pdf; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830007 /* sample-report-std-panel.expected.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fixtures/sample-report-std-panel.expected.json; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830008 /* STD-Test-Panel-Results.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; path = fixtures/STD-Test-Panel-Results.pdf; sourceTree = "<group>"; };
+		DA2C9307F16A4D7CBE830009 /* STD-Test-Panel-Results.expected.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = fixtures/STD-Test-Panel-Results.expected.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -120,6 +135,15 @@
 				DA2C9307F16A4D7CBE820004 /* VerifyDemo.swift */,
 				DA2C9307F16A4D7CBE820005 /* fictional_sti_report.pdf */,
 				DA2C9307F16A4D7CBE820006 /* expected_results.json */,
+				DA2C9307F16A4D7CBE830001 /* clear_demo.py */,
+				DA2C9307F16A4D7CBE830002 /* demo_support.py */,
+				DA2C9307F16A4D7CBE830003 /* samples.json */,
+				DA2C9307F16A4D7CBE830004 /* S236.pdf */,
+				DA2C9307F16A4D7CBE830005 /* S236.expected.json */,
+				DA2C9307F16A4D7CBE830006 /* sample-report-std-panel.pdf */,
+				DA2C9307F16A4D7CBE830007 /* sample-report-std-panel.expected.json */,
+				DA2C9307F16A4D7CBE830008 /* STD-Test-Panel-Results.pdf */,
+				DA2C9307F16A4D7CBE830009 /* STD-Test-Panel-Results.expected.json */,
 			);
 			path = test_demo;
 			sourceTree = "<group>";
@@ -253,6 +277,12 @@
 			files = (
 				DA2C9307F16A4D7CBE820011 /* fictional_sti_report.pdf in Resources */,
 				DA2C9307F16A4D7CBE820012 /* expected_results.json in Resources */,
+				DA2C9307F16A4D7CBE830021 /* S236.pdf in Resources */,
+				DA2C9307F16A4D7CBE830022 /* S236.expected.json in Resources */,
+				DA2C9307F16A4D7CBE830023 /* sample-report-std-panel.pdf in Resources */,
+				DA2C9307F16A4D7CBE830024 /* sample-report-std-panel.expected.json in Resources */,
+				DA2C9307F16A4D7CBE830025 /* STD-Test-Panel-Results.pdf in Resources */,
+				DA2C9307F16A4D7CBE830026 /* STD-Test-Panel-Results.expected.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

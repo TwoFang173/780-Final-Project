@@ -12,36 +12,33 @@ struct DemoReportTests {
         try #require(Bundle(for: DemoFixtureBundleToken.self).url(forResource: name, withExtension: suffix))
     }
 
-    @Test func suppliedFictionalPDFPreservesAllElevenSpecimenResultsAndMetadata() throws {
-        let source = try fixture("fictional_sti_report", extension: "pdf")
-        let expectedURL = try fixture("expected_results", extension: "json")
+    @Test(arguments: ["fictional_sti_report", "S236", "sample-report-std-panel", "STD-Test-Panel-Results"])
+    func everySuppliedPDFMatchesItsReviewedExpectedReport(_ name: String) throws {
+        let source = try fixture(name, extension: "pdf")
+        let expectedName = name == "fictional_sti_report" ? "expected_results" : name + ".expected"
+        let expectedURL = try fixture(expectedName, extension: "json")
         let expected = try JSONDecoder().decode(SavedSTIReport.self, from: Data(contentsOf: expectedURL))
-        // This exercises real PDFKit/Vision output, not text invented to fit the
-        // parser. A negative reference must not replace the positive rectal result.
-        let text = try PDFReportReader().readText(from: source)
-        let report = try #require(STITextParser().parse(text))
+        // Exercise the original PDF bytes with the real Apple reader, including the
+        // second-page RPR, units, abbreviations, specimen differences, and blank dates.
+        let report = try #require(STITextParser().parse(PDFReportReader().readText(from: source)))
         #expect(report == expected.report)
-        #expect(report.results.count == 11)
-        #expect(report.header.patientName == "John Doe")
-        #expect(report.header.testDate == "Not found in report")
-        #expect(report.header.supportingDate == "Specimen collected: 12/02/2026")
+        #expect(report.header.collectionDate == (expected.report.date ?? "Not found in report"))
         let json = try #require(String(data: JSONEncoder().encode(SavedSTIReport(report: report)), encoding: .utf8))
-        for excluded in ["08/15/1996", "AMH-261202-01", "Ample Health", "US BioTek", "CLIA"] {
+        for excluded in ["08/15/1996", "01.01.1973", "AMH-261202-01", "380026", "DUMMYS236", "Ample Health", "CLIA"] {
             #expect(!json.contains(excluded))
         }
     }
 
-    @Test func suppliedPDFIsSavedAndReloadedWithoutReadingTheSourceAgain() async throws {
+    @Test(arguments: ["fictional_sti_report", "S236", "sample-report-std-panel", "STD-Test-Panel-Results"])
+    func eachSampleSavesAndReloadsWithoutItsSourcePDF(_ name: String) async throws {
         let files = try ScanTestDirectory()
         defer { files.cleanup() }
-        let source = try fixture("fictional_sti_report", extension: "pdf")
         let target = files.directory.appendingPathComponent("demo.pdf")
-        try FileManager.default.copyItem(at: source, to: target)
+        try FileManager.default.copyItem(at: fixture(name, extension: "pdf"), to: target)
         let repository = ResultsRepository(documentsDirectory: files.documents)
         let outcome = try await repository.loadDefault()
         let report = try #require(outcome.report)
-        #expect(report.results.count == 11)
-        let saved = try JSONDecoder().decode(SavedSTIReport.self, from: Data(contentsOf: files.directory.appendingPathComponent(SavedSTIReport.fileName)))
+        let saved = try JSONDecoder().decode(SavedSTIReport.self, from: Data(contentsOf: files.savedURL))
         #expect(saved.isValid)
         #expect(saved.report == report)
         try FileManager.default.removeItem(at: target)

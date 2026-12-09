@@ -1,0 +1,28 @@
+{
+  "samples": [
+    {
+      "filename": "4U-Health-At-Home-STD-Test-Complete-11-Blood-Swab-Urine-STD-Sample-Result.pdf",
+      "fixture": "fictional_sti_report.pdf",
+      "expected": "expected_results.json",
+      "sha256": "de56a5c4ac504fb7803366eb76fc61ed7df33724622073437ee0791acf088589"
+    },
+    {
+      "filename": "S236.pdf",
+      "fixture": "S236.pdf",
+      "expected": "S236.expected.json",
+      "sha256": "85d567c0fc27a0740f0bbfbef492f616ee849923340d37e4ac16b85e9f717899"
+    },
+    {
+      "filename": "sample-report-std-panel.pdf",
+      "fixture": "sample-report-std-panel.pdf",
+      "expected": "sample-report-std-panel.expected.json",
+      "sha256": "5a6359e4cf39f62b1e9a870d2e476333e6a817f64f5675edfa464500035a3dc4"
+    },
+    {
+      "filename": "STD-Test-Panel-Results.pdf",
+      "fixture": "STD-Test-Panel-Results.pdf",
+      "expected": "STD-Test-Panel-Results.expected.json",
+      "sha256": "b0bc543bcf32fcb25df60a76a1725f86f11eb0a524d64590b992fbc376f87193"
+    }
+  ]
+}

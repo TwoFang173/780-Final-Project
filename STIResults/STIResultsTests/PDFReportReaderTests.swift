@@ -15,8 +15,8 @@ struct PDFReportReaderTests {
         let text = try PDFReportReader().readText(from: url)
         let report = try #require(STITextParser().parse(text))
         #expect(report.patientName == "Example, Alex")
-        #expect(report.date == "2026-12-07")
-        #expect(report.dateLabel == "Test date")
+        #expect(report.date == "2026-12-06")
+        #expect(report.dateLabel == "Collection date")
         #expect(report.results.first?.result.lowercased() == "nonreactive")
     }
 
@@ -28,8 +28,8 @@ struct PDFReportReaderTests {
         let text = try PDFReportReader().readText(from: url)
         let report = try #require(STITextParser().parse(text))
         #expect(report.patientName?.lowercased() == "example, alex")
-        #expect(report.date == "2026-12-07")
-        #expect(report.dateLabel == "Test date")
+        #expect(report.date == "2026-12-06")
+        #expect(report.dateLabel == "Collection date")
         #expect(report.results.first?.result.lowercased() == "nonreactive")
     }
 

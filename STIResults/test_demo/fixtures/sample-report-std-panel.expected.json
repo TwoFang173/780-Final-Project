@@ -1,0 +1,35 @@
+{
+  "format": "mystatus_stiresults_display",
+  "schemaVersion": 1,
+  "report": {
+    "patientName": "sample report STD panel",
+    "date": "27.04.2016",
+    "dateLabel": "Collection date",
+    "results": [
+      {
+        "testName": "Chlam. trachomatis DNA (PCR)* [Swab]",
+        "result": "negative"
+      },
+      {
+        "testName": "HSV 1 DNA (PCR)* [Swab]",
+        "result": "negative"
+      },
+      {
+        "testName": "HSV 2 DNA (PCR)* [Swab]",
+        "result": "POSITIVE"
+      },
+      {
+        "testName": "Mycopl. genitalium DNA (PCR)* [Swab]",
+        "result": "negative"
+      },
+      {
+        "testName": "Neiss. gonorrhoeae DNA (PCR)* [Swab]",
+        "result": "negative"
+      },
+      {
+        "testName": "Trichom. vaginalis DNA (PCR)* [Swab]",
+        "result": "negative"
+      }
+    ]
+  }
+}

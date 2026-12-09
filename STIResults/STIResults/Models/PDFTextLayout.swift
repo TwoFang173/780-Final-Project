@@ -48,8 +48,13 @@ nonisolated enum PDFTextLayout {
             var cells: [(text: String, box: CGRect)] = []
             var previous: CGRect?
             for fragment in row.sorted(by: { $0.box.minX < $1.box.minX }) {
+                var sameColumn = true
+                if let last = previous, let table {
+                    sameColumn = column(at: last.minX, in: table) == column(at: fragment.box.minX, in: table)
+                }
                 if let last = previous,
-                   fragment.box.minX - last.maxX <= max(last.height, fragment.box.height) * 1.2,
+                   sameColumn,
+                   fragment.box.minX - last.maxX <= max(last.height, fragment.box.height) * 2,
                    !cells.isEmpty {
                     let index = cells.count - 1
                     cells[index].text += " " + fragment.text
@@ -104,6 +109,12 @@ nonisolated enum PDFTextLayout {
         return output.joined(separator: "\n")
     }
 
+    private static func column(at x: CGFloat, in table: PDFTableLayout) -> Int {
+        // A small left gutter accommodates centered headings. Preventing word
+        // merges across these starts keeps long assay names out of Result/Flag.
+        table.anchors.lastIndex { x >= $0 - 0.025 } ?? 0
+    }
+
     private static func metadataField(_ text: String) -> (kind: String, value: String)? {
         let parts = text.components(separatedBy: ":")
         let label = parts[0].trimmingCharacters(in: .whitespaces).lowercased()
@@ -136,7 +147,7 @@ nonisolated enum PDFTextLayout {
                 let next = cells[index + 1]
                 if metadataField(next.text) == nil, !next.text.hasSuffix(":"),
                    next.box.minX - labelBox.maxX < 0.20 {
-                    value = next.text
+                    value = next.text.trimmingCharacters(in: CharacterSet(charactersIn: ": "))
                     index += 1
                 }
             }

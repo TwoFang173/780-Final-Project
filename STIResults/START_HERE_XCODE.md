@@ -88,7 +88,7 @@ Useful starting points:
 | Suite/file | Start here when checking |
 | --- | --- |
 | `STITextParserTests` / `STITextParserBoundaryTests` | Assay/result recognition, references versus results, patient names, and date selection. |
-| `ReportHeaderPresentationTests` | Name, performed date, missing metadata, and correctly labeled collection/report dates. |
+| `ReportHeaderPresentationTests` | Name, collection-only date, missing metadata, and exclusion of legacy non-collection dates. |
 | `ResultsRepositoryTests` / `ResultsRepositoryBoundaryTests` | Saved-display priority, explicit rescans, file safety, cancellation, and export. |
 | `DashboardModelTests` | Loading, empty/error/recovery states, and obsolete responses. |
 | `ResultsSharingModelTests` | Approval, preview consistency, expiry, declines, routing retries, and duplicate-send prevention. |
@@ -107,7 +107,7 @@ These instructions and the code were prepared from a Windows workspace. No nativ
 
 ## 7. Try a synthetic report manually
 
-For the supplied fictional PDF, see [test_demo](test_demo/README.md). After one Command-R installation on a booted simulator, run `python3 test_demo/seed_demo.py` from this project folder. It validates and copies the PDF, then launches the app. Add `--no-launch` to launch with Command-R yourself. If saved results already exist, choose **Update My Status**. The Xcode navigator includes `test_demo`; Command-U includes the real-PDF tests using isolated temporary folders.
+For any of the supplied PDFs, see [test_demo](test_demo/README.md). After one Command-R installation on a booted simulator, run `python3 test_demo/seed_demo.py`. It validates a random PDF from the Sample PDF folder, deletes all existing Results contents including JSON, copies the chosen PDF, and launches the app. `python3 test_demo/clear_demo.py` clears Results and opens the empty dashboard. Add `--no-launch` to either command to launch with Command-R yourself. Command-U includes all four PDF fixtures in isolated temporary folders.
 
 After launching the app normally, place a synthetic PDF directly in:
 
@@ -133,9 +133,9 @@ xcrun simctl get_app_container <SIMULATOR-UDID> <APP-BUNDLE-IDENTIFIER> data
 
 Replace the placeholders with the selected simulator's UUID and the app target's Bundle Identifier from Xcode's Signing & Capabilities settings. The second command prints a directory. In Finder, choose **Go > Go to Folder**, paste that directory followed by `/Documents/Results`, and copy the PDF there.
 
-Back in the app, choose **Find My Status** (or **Update My Status** if saved results are already displayed). Expect the source name first, the test date next, then the result cards. This fixture's performed date is December 6; collection and issuance dates are different intentionally.
+Back in the app, choose **Find My Status** (or **Update My Status** if saved results are already displayed). Expect the source name first, Date collected showing December 5, then the result cards. The other dates are deliberately different and must not be displayed.
 
-The app creates `mystatus_stiresults_display.json`. After a successful scan or automatic load of this summary, the button reads **Update My Status**. That saved summary remains the default even after another PDF is added. Choose **Update My Status** to replace it. If the performed date is unavailable, the display marks it as not found and identifies an available collection/report date separately.
+The app creates `mystatus_stiresults_display.json`. After a successful scan or automatic load of this summary, the button reads **Update My Status**. That saved summary remains the default even after another PDF is added. Choose **Update My Status** to replace it. If the collection date is unavailable, the display marks it as not found; received, completed, reported, and performed dates are not substitutes.
 
 ## 8. Optional: run on your own iPhone or iPad
 
