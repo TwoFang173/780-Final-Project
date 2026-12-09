@@ -64,7 +64,7 @@ nonisolated struct PDFReportReader {
                     of: CGSize(width: bounds.width * scale, height: bounds.height * scale),
                     for: .mediaBox
                 )
-                // PDFKit returns a UIKit image; expose its bitmap for Vision's local OCR.
+                // Expose the platform image's bitmap for Vision's local OCR.
                 #if canImport(UIKit)
                 let bitmap = image.cgImage
                 #else

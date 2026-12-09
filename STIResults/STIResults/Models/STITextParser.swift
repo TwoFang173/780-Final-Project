@@ -103,7 +103,7 @@ nonisolated struct STITextParser {
 
         guard !results.isEmpty, results.count <= 100 else { return nil }
         // Missing metadata stays nil. Accept repeated case-only spellings, but do
-        // not choose arbitrarily between different patients or equally preferred dates.
+        // not choose arbitrarily between different patients or collection dates.
         let names = lines.compactMap(Self.patientName)
         guard Set(names.map { $0.lowercased() }).count <= 1 else { return nil }
         let dates = lines.compactMap(Self.collectionDate)
@@ -229,7 +229,7 @@ nonisolated struct STITextParser {
             in: parts[1]
         )?.first else { return nil }
         // Validate the date but retain its source spelling to avoid changing ambiguous
-        // month/day ordering. DOB is deliberately never a report-date fallback.
+        // month/day ordering. DOB is deliberately never a collection-date fallback.
         let formatter = DateFormatter()
         // A fixed parsing locale/time zone keeps validation independent of the device's
         // display preferences. The accepted source string itself is not reformatted.
